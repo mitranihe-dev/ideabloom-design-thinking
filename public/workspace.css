@@ -1,0 +1,1127 @@
+/* =========================================================
+   סטודיו רעיונות - עיצוב המסכים החדשים (מסך הפרויקט ומרחבי העבודה)
+   הקובץ נטען אחרי styles.css ומשתמש באותם משתני צבע.
+   כדי לשנות צבע, משנים אותו בראש styles.css.
+   ========================================================= */
+
+/* ---------- פס גרסת ההדגמה ---------- */
+.demo-banner {
+  background: var(--yellow-soft);
+  border-bottom: 2px solid var(--yellow);
+  font-size: 0.92rem;
+}
+.demo-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.demo-inner p { margin: 0; }
+.demo-reset {
+  background: none;
+  border: 1.5px solid var(--teal-dark);
+  color: var(--teal-dark);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+.demo-reset:hover { background: var(--teal-dark); color: var(--white); }
+
+.demo-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+/* מתג "צפייה בתור" */
+.view-switch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 0.85rem;
+}
+.view-switch button { white-space: nowrap; }
+.view-switch span { margin-left: 4px; font-weight: 500; }
+.view-switch button {
+  background: var(--white);
+  border: 1.5px solid var(--teal-light);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 0.83rem;
+  color: var(--teal-dark);
+}
+.view-switch button:hover { border-color: var(--teal); }
+.view-switch button[aria-pressed="true"] {
+  background: var(--teal-dark);
+  border-color: var(--teal-dark);
+  color: var(--white);
+}
+/* כשצופים בתור עמית, הפס מקבל גוון טורקיז, כדי שיהיה ברור באיזו נקודת מבט נמצאים */
+.viewing-as-peer .demo-banner { background: var(--teal-light); border-bottom-color: var(--teal); }
+
+/* ---------- מבנה כללי ---------- */
+.page-main { padding-top: 28px; padding-bottom: 72px; }
+
+.back-link {
+  display: inline-block;
+  color: var(--teal);
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+.back-link:hover { text-decoration: underline; }
+
+.panel {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 28px;
+}
+
+/* קפיצה מהתפריט העליון: משאירים מקום לפס העליון הקבוע */
+.panel, .project-journey { scroll-margin-top: 90px; }
+
+/* כפתור בגודל ביניים, לשורות פעולה */
+.btn-compact { padding: 8px 18px; font-size: 0.92rem; }
+
+.label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--teal);
+  margin-bottom: 4px;
+}
+
+/* פרטי הפרויקט מימין, אזור המשוב משמאל */
+.project-layout {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+/* ---------- א. פרטי הפרויקט ---------- */
+.details-panel { border-top: 5px solid var(--teal); }
+
+.details-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.current-chip {
+  background: var(--yellow-soft);
+  color: var(--teal-dark);
+  border: 1.5px solid var(--yellow);
+  border-radius: 999px;
+  padding: 4px 14px;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.project-name {
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  color: var(--teal-dark);
+  margin-bottom: 10px;
+}
+.project-desc { color: var(--text-muted); margin: 0 0 20px; font-size: 1.05rem; }
+
+.challenge-box {
+  background: var(--mint);
+  border-right: 5px solid var(--yellow);
+  border-radius: 12px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+}
+.challenge-box p { margin: 0; font-size: 1.08rem; font-weight: 500; color: var(--teal-dark); }
+
+.team-list {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+}
+.team-list li { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+
+/* טופס העריכה */
+.edit-form h2 { color: var(--teal-dark); font-size: 1.3rem; margin-bottom: 18px; }
+.edit-form label {
+  display: block;
+  font-weight: 500;
+  color: var(--teal-dark);
+  margin-bottom: 14px;
+}
+.edit-form small { color: var(--text-muted); font-weight: 400; }
+.edit-form input,
+.edit-form textarea,
+.edit-form select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--cream);
+  border: 1.5px solid var(--teal-light);
+  border-radius: 10px;
+}
+.edit-form input:focus,
+.edit-form textarea:focus,
+.edit-form select:focus {
+  outline: none;
+  border-color: var(--teal);
+  background: var(--white);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-error { color: #B3261E; min-height: 1.2em; margin: 0 0 8px; font-size: 0.92rem; }
+.form-actions { display: flex; gap: 10px; }
+
+/* ---------- ב. משוב עמיתים ---------- */
+.feedback-panel {
+  background: var(--teal-dark);
+  color: var(--white);
+  position: sticky;
+  top: 96px;          /* נשאר גלוי בגלילה במחשב */
+  max-height: calc(100vh - 116px);
+  overflow-y: auto;   /* שיחה ארוכה נגללת בתוך האזור */
+}
+.fb-head h2 { font-size: 1.3rem; margin-bottom: 4px; }
+.fb-head p { margin: 0 0 16px; opacity: 0.85; font-size: 0.93rem; }
+
+.fb-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+.fb-actions:empty { display: none; }
+.feedback-panel .btn-outline { color: var(--white); border-color: rgba(255, 255, 255, 0.6); }
+.feedback-panel .btn-outline:hover { background: rgba(255, 255, 255, 0.12); }
+
+.fb-subtitle {
+  font-size: 0.95rem;
+  color: var(--yellow);
+  margin: 18px 0 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.count {
+  background: var(--yellow);
+  color: var(--teal-dark);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  padding: 0 8px;
+}
+
+.fb-requests,
+.fb-received,
+.fb-entries { list-style: none; padding: 0; margin: 0; }
+
+.fb-request,
+.fb-received li {
+  background: var(--white);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.fb-received li { background: rgba(255, 255, 255, 0.1); color: var(--white); }
+
+.fb-context {
+  display: inline-block;
+  font-size: 0.78rem;
+  background: var(--teal-light);
+  color: var(--teal-dark);
+  border-radius: 999px;
+  padding: 1px 10px;
+  margin-bottom: 6px;
+}
+.fb-request-text { margin: 0 0 8px; font-weight: 500; }
+.fb-received p { margin: 0 0 8px; font-size: 0.93rem; }
+
+.fb-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+.fb-received .fb-meta { color: rgba(255, 255, 255, 0.75); }
+.fb-author { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+.fb-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--yellow-soft);
+  color: var(--teal-dark);
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.fb-kind {
+  background: var(--yellow-soft);
+  color: var(--teal-dark);
+  border-radius: 999px;
+  padding: 0 8px;
+}
+
+.fb-thread { margin-top: 10px; }
+.fb-thread summary {
+  cursor: pointer;
+  color: var(--teal);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.fb-entries { margin: 10px 0; }
+.fb-entry {
+  border-right: 3px solid var(--teal-light);
+  padding: 4px 12px 4px 0;
+  margin-bottom: 10px;
+}
+.fb-entry p { margin: 4px 0 0; font-size: 0.93rem; }
+.fb-entry-reply { border-right-color: var(--yellow); margin-right: 16px; }
+
+.fb-empty { opacity: 0.85; font-size: 0.92rem; }
+
+/* הקשר: קישור לשלב או לתוצר */
+a.fb-context:hover { background: var(--yellow-soft); }
+
+/* השאלות בבקשה */
+.fb-questions { margin: 4px 0 8px; padding-right: 20px; font-weight: 500; }
+.fb-questions li { margin-bottom: 4px; }
+.fb-give { margin: 8px 0 4px; }
+.fb-none { margin: 8px 0 0; font-size: 0.85rem; color: var(--text-muted); }
+
+.fb-thread-toggle {
+  display: block;
+  margin-top: 10px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--teal);
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.fb-thread-toggle:hover { text-decoration: underline; }
+
+/* תשובה לשאלה בתוך משוב */
+.fb-answer { margin-top: 6px; }
+.fb-answer p { margin: 2px 0 0; font-size: 0.93rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.fb-q-ref {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--teal-dark);
+  background: var(--yellow-soft);
+  border-radius: 6px;
+  padding: 0 6px;
+}
+
+/* תגובות מתחת למשוב: השיח */
+.fb-replies { list-style: none; padding: 0; margin: 8px 16px 0 0; }
+.fb-reply {
+  border-right: 3px solid var(--teal-light);
+  padding: 2px 10px 2px 0;
+  margin-bottom: 8px;
+}
+.fb-reply.is-owner { border-right-color: var(--yellow); }
+.fb-reply p { margin: 2px 0 0; font-size: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* קישור-כפתור קטן ("להגיב", "+ שאלה נוספת") */
+.fb-link {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  color: var(--teal);
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.fb-link:hover { text-decoration: underline; }
+
+/* טפסים בתוך אזור המשוב */
+.fb-form,
+.fb-reply-form {
+  background: var(--white);
+  color: var(--text);
+  border-radius: 14px;
+  padding: 14px;
+  margin: 10px 0 14px;
+  border: 2px solid var(--yellow);
+}
+.fb-reply-form { padding: 10px; margin: 8px 0 0; border-width: 1.5px; }
+/* בתוך טופס לבן, כפתור הביטול טורקיז (ולא לבן כמו ברקע הכהה של אזור המשוב) */
+.feedback-panel .fb-form .btn-outline,
+.feedback-panel .fb-reply-form .btn-outline { color: var(--teal); border-color: var(--teal); }
+.feedback-panel .fb-form .btn-outline:hover,
+.feedback-panel .fb-reply-form .btn-outline:hover { background: var(--teal-light); }
+.fb-request .fb-form { margin: 10px 0 4px; }
+.fb-form h4 { margin: 0 0 4px; color: var(--teal-dark); font-size: 1rem; }
+.fb-hint { margin: 0 0 10px; font-size: 0.85rem; color: var(--text-muted); }
+.fb-form textarea,
+.fb-reply-form textarea {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.93rem;
+  color: var(--text);
+  background: var(--cream);
+  border: 1.5px solid var(--teal-light);
+  border-radius: 10px;
+  resize: vertical;
+}
+.fb-form textarea:focus,
+.fb-reply-form textarea:focus { outline: none; border-color: var(--teal); background: var(--white); }
+
+.fb-q-inputs { margin: 0 0 6px; padding-right: 22px; }
+.fb-q-inputs li { position: relative; margin-bottom: 8px; }
+.fb-q-inputs textarea { padding-left: 30px; }
+.fb-q-remove {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+.fb-q-remove:hover { background: rgba(11, 79, 85, 0.1); }
+
+.fb-pick { margin-bottom: 10px; }
+.fb-pick label { display: flex; gap: 8px; align-items: flex-start; font-size: 0.92rem; cursor: pointer; }
+.fb-pick input { margin-top: 4px; accent-color: var(--teal); }
+.fb-pick textarea { margin-top: 6px; }
+.fb-pick textarea[hidden] { display: none; }   /* תיבת תשובה מופיעה רק אחרי שמסמנים את השאלה */
+.fb-general-label { display: block; font-size: 0.9rem; font-weight: 500; color: var(--teal-dark); margin-bottom: 8px; }
+.fb-general-label small { color: var(--text-muted); font-weight: 400; }
+.fb-general-label textarea { margin-top: 4px; }
+
+.fb-tips { margin: 8px 0; font-size: 0.85rem; }
+.fb-tips summary { cursor: pointer; color: var(--teal); font-weight: 500; }
+.fb-tips ul { margin: 6px 0 0; padding-right: 18px; }
+
+/* ההנחיות המלאות למשוב */
+.fb-guide {
+  background: rgba(255, 255, 255, 0.08);
+  border-right: 3px solid var(--yellow);
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 10px 0 4px;
+  font-size: 0.88rem;
+}
+.fb-guide p { margin: 0 0 6px; }
+.fb-guide h5 { margin: 10px 0 4px; color: var(--yellow); font-size: 0.88rem; }
+.fb-guide ul { margin: 0; padding-right: 18px; }
+.fb-guide li { margin-bottom: 2px; }
+
+.fb-guide-link[aria-expanded="true"] { text-decoration: underline; }
+
+.fb-guide-link {
+  display: block;
+  margin: 0 0 4px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--yellow);
+  font-weight: 500;
+  font-size: 0.93rem;
+  text-align: right;
+}
+.fb-guide-link:hover { text-decoration: underline; }
+
+/* ---------- ג. מסע הפרויקט שלנו ---------- */
+.project-journey { margin-top: 56px; }
+
+.stage-grid {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.stage-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid transparent;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stage-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+
+/* השלב הנוכחי מודגש בצהוב */
+.stage-card.is-current {
+  border-color: var(--yellow);
+  background: linear-gradient(180deg, var(--yellow-soft), var(--white) 60%);
+}
+
+.stage-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.stage-card .step-num { margin: 0; width: 44px; height: 44px; font-size: 1.1rem; }
+.stage-card.is-current .step-num { background: var(--yellow); border-color: var(--yellow); }
+.stage-card .step-badge { margin-top: 0; }
+.stage-card h3 { font-size: 1.1rem; color: var(--teal-dark); margin-bottom: 12px; }
+
+.stage-tools {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-grow: 1;
+  align-content: flex-start;
+}
+.stage-tools li {
+  background: var(--mint);
+  color: var(--teal-dark);
+  border-radius: 8px;
+  padding: 3px 10px;
+  font-size: 0.82rem;
+}
+
+.stage-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+.stage-status .has-outputs { color: var(--teal); font-weight: 700; }
+
+.stage-card .btn-template { align-self: flex-start; }
+
+/* =========================================================
+   מרחב העבודה של שלב (stage.html)
+   ========================================================= */
+
+/* ---------- כותרת השלב וניווט ---------- */
+.stage-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 20px;
+  margin-bottom: 24px;
+}
+.stage-title-row { display: flex; align-items: flex-start; gap: 16px; }
+.stage-title-row .step-num { margin: 0; flex-shrink: 0; }
+.stage-title-row .step-num.is-current { background: var(--yellow); border-color: var(--yellow); }
+.stage-of { font-size: 0.88rem; color: var(--teal); font-weight: 500; margin-left: 8px; }
+.stage-title-row .step-badge { margin-top: 0; vertical-align: middle; }
+.stage-title-row h1 {
+  font-size: clamp(1.5rem, 4vw, 2.1rem);
+  color: var(--teal-dark);
+  margin: 6px 0;
+}
+.stage-title-row p { margin: 0; color: var(--text-muted); }
+
+.stage-nav ol { list-style: none; display: flex; gap: 8px; padding: 0; margin: 0; }
+.stage-nav a {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--teal-light);
+  background: var(--white);
+  color: var(--teal-dark);
+  font-weight: 700;
+  transition: border-color 0.2s;
+}
+.stage-nav a:hover { border-color: var(--teal); }
+.stage-nav a.is-current { background: var(--yellow-soft); border-color: var(--yellow); }
+.stage-nav a.is-here { background: var(--teal-dark); border-color: var(--teal-dark); color: var(--white); }
+
+/* ---------- עמודת העבודה ---------- */
+.stage-main { display: flex; flex-direction: column; gap: 24px; }
+/* תבנית רחבה: עמודה אחת, והמשוב מתחת לתבנית */
+.project-layout.is-wide { grid-template-columns: 1fr; }
+.project-layout.is-wide .feedback-panel { position: static; max-height: none; overflow: visible; }
+
+/* בלי זה, תוכן רחב (כמו טבלת מסע הלקוח) מותח את כל הדף הצידה במקום להיגלל בתוך עצמו */
+.project-layout > *, .stage-main > * { min-width: 0; }
+
+.panel-head h2 { font-size: 1.3rem; color: var(--teal-dark); margin-bottom: 4px; }
+.panel-head p { margin: 0 0 18px; color: var(--text-muted); font-size: 0.95rem; }
+
+/* ---------- התבניות של השלב ---------- */
+.tpl-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.tpl-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--mint);
+}
+.tpl-info { flex-grow: 1; }
+.tpl-info h3 { font-size: 1.02rem; color: var(--teal-dark); margin-bottom: 2px; }
+.tpl-info p { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+
+/* "דף" קטן ומוטה, כמו באזור הכלים במסך הבית */
+.tpl-sheet {
+  flex-shrink: 0;
+  width: 38px;
+  height: 46px;
+  background: var(--white);
+  border-radius: 6px;
+  box-shadow: 0 3px 8px rgba(11, 79, 85, 0.12);
+  transform: rotate(-4deg);
+  padding: 9px 7px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.tpl-sheet i { display: block; height: 3px; border-radius: 2px; background: var(--teal-light); }
+.tpl-sheet i:first-child { background: var(--yellow); width: 70%; }
+
+/* ---------- המרחב החופשי ---------- */
+/* רקע מנוקד כמו דף עבודה */
+.free-space {
+  background-color: var(--white);
+  background-image: radial-gradient(rgba(18, 117, 124, 0.14) 1.5px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+
+.ws-toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.ws-add {
+  background: var(--white);
+  border: 1.5px solid var(--teal-light);
+  border-radius: 999px;
+  padding: 7px 16px;
+  color: var(--teal-dark);
+  font-size: 0.93rem;
+  font-weight: 500;
+}
+.ws-add:hover { border-color: var(--teal); }
+.ws-add.is-active { background: var(--teal-dark); border-color: var(--teal-dark); color: var(--white); }
+
+.ws-composer {
+  background: var(--white);
+  border: 2px dashed var(--teal-light);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 18px;
+}
+
+/* טופס הוספה ועריכה של פריט */
+.ws-form h3 { font-size: 1rem; color: var(--teal-dark); margin-bottom: 10px; }
+.ws-form label { display: block; font-weight: 500; color: var(--teal-dark); margin-bottom: 10px; font-size: 0.93rem; }
+.ws-form small { color: var(--text-muted); font-weight: 400; }
+.ws-form .hint { display: block; margin: -4px 0 10px; }
+.ws-form input,
+.ws-form textarea {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 8px 10px;
+  font: inherit;
+  color: var(--text);
+  background: var(--cream);
+  border: 1.5px solid var(--teal-light);
+  border-radius: 10px;
+}
+.ws-form input:focus,
+.ws-form textarea:focus { outline: none; border-color: var(--teal); background: var(--white); }
+.ws-form-preview { max-width: 160px; border-radius: 8px; margin-bottom: 10px; display: block; }
+
+/* הלוח: פתקים ופריטים */
+.ws-board {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.ws-item {
+  background: var(--white);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(11, 79, 85, 0.1);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.ws-body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.ws-note { background: var(--yellow-soft); border-top: 4px solid var(--yellow); min-height: 120px; }
+.ws-note:nth-child(odd)  { transform: rotate(-1deg); }
+.ws-note:nth-child(even) { transform: rotate(1deg); }
+.ws-note .ws-body { flex-grow: 1; font-size: 1.02rem; }
+
+.ws-text, .ws-editing { grid-column: 1 / -1; }   /* טקסט וטופס עריכה ברוחב מלא */
+.ws-text { border-right: 4px solid var(--teal); }
+.ws-text h4 { margin: 0; color: var(--teal-dark); font-size: 1.05rem; }
+
+.ws-link-a { display: flex; gap: 10px; align-items: flex-start; color: var(--teal-dark); }
+.ws-link-a strong { display: block; overflow-wrap: anywhere; }
+.ws-link-a small { display: block; color: var(--text-muted); overflow-wrap: anywhere; text-align: right; }
+.ws-link-a:hover strong { text-decoration: underline; }
+
+.ws-image figure { margin: 0; }
+.ws-image img { width: 100%; border-radius: 8px; display: block; }
+.ws-image figcaption { font-size: 0.9rem; margin-top: 6px; }
+
+.ws-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.ws-actions { display: flex; gap: 2px; flex-shrink: 0; }
+.ws-actions button {
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+.ws-actions button:hover { background: rgba(11, 79, 85, 0.08); }
+
+.ws-empty { text-align: center; padding: 28px 12px; color: var(--text-muted); }
+.ws-empty svg { width: 46px; height: 46px; color: var(--teal-light); }
+.ws-empty p { margin: 8px 0 0; }
+
+/* ---------- רשימת התבניות: מצב העותק והנחיות ---------- */
+.tpl-item.has-copy { background: var(--yellow-soft); }
+.tpl-saved { display: inline-block; margin-top: 4px; font-size: 0.84rem; font-weight: 500; color: var(--teal); }
+.tpl-soon { font-size: 0.85rem; color: var(--text-muted); white-space: nowrap; }
+.tpl-guidance { margin-top: 6px; font-size: 0.88rem; }
+.tpl-guidance summary { cursor: pointer; color: var(--teal); font-weight: 500; }
+.tpl-guidance .guidance { margin-top: 8px; }
+
+/* תיבת ההנחיות (ברשימה ובתוך התבנית) */
+.guidance {
+  background: var(--white);
+  border-right: 4px solid var(--yellow);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 0.93rem;
+}
+.guidance p { margin: 0 0 6px; }
+.guidance ul { margin: 0; padding-right: 20px; }
+.guidance li { margin-bottom: 4px; }
+
+/* =========================================================
+   עבודה בתוך תבנית (תוצר)
+   ========================================================= */
+.template-view { border-top: 5px solid var(--yellow); }
+
+.tv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.tv-kicker { font-size: 0.82rem; font-weight: 700; color: var(--teal); }
+.tv-head h2 { font-size: 1.5rem; color: var(--teal-dark); margin: 2px 0 4px; }
+.tv-head p { margin: 0; color: var(--text-muted); }
+
+.save-status {
+  flex-shrink: 0;
+  font-size: 0.85rem;
+  color: var(--teal);
+  background: var(--mint);
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+.save-status[data-mode="saving"] { color: var(--text-muted); background: var(--cream); }
+.save-status[data-mode="error"]  { color: #B3261E; background: #FCEDEC; }
+
+.guidance-toggle {
+  background: none;
+  border: 1.5px solid var(--yellow);
+  border-radius: 999px;
+  padding: 6px 16px;
+  color: var(--teal-dark);
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+.guidance-toggle[aria-expanded="true"] { background: var(--yellow-soft); }
+.tv-guidance { margin-top: 12px; }
+.tv-guidance .guidance { background: var(--yellow-soft); }
+
+.tv-body { display: flex; flex-direction: column; gap: 18px; margin-top: 20px; }
+.tv-meta { margin: 20px 0 0; font-size: 0.82rem; color: var(--text-muted); }
+
+/* ---------- רכיבי התבניות ---------- */
+.tc {
+  background: var(--cream);
+  border-radius: 14px;
+  padding: 16px;
+}
+.tc-head h3 { font-size: 1.1rem; color: var(--teal-dark); margin-bottom: 2px; }
+.tc-head p { margin: 0 0 12px; font-size: 0.9rem; color: var(--text-muted); }
+.tc-empty { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
+
+/* כתיבה חופשית ושדות */
+.tc-freetext,
+.tc-fields input {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--white);
+  border: 1.5px solid var(--teal-light);
+  border-radius: 10px;
+  resize: vertical;
+}
+.tc-freetext { min-height: 110px; }
+.tc-freetext:focus,
+.tc-fields input:focus { outline: none; border-color: var(--teal); }
+.tc-fields label { display: block; font-weight: 500; color: var(--teal-dark); font-size: 0.93rem; }
+.tc-fields input { margin-top: 6px; }
+
+/* פתקים: הפתק עצמו הוא שדה כתיבה, כותבים ישר עליו */
+.tc-board {
+  background-color: var(--white);
+  background-image: radial-gradient(rgba(18, 117, 124, 0.12) 1.5px, transparent 1.5px);
+  background-size: 20px 20px;
+  border-radius: 10px;
+  padding: 12px;
+}
+.tc-notes {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 10px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.tc-notes:empty { margin: 0; }
+.tc-note { position: relative; }
+.tc-note textarea {
+  display: block;
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 10px 10px 26px;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--text);
+  background: var(--yellow-soft);
+  border: none;
+  border-top: 4px solid var(--yellow);
+  border-radius: 6px;
+  box-shadow: 0 3px 10px rgba(11, 79, 85, 0.1);
+  resize: none;
+  overflow: hidden;
+}
+.tc-note:nth-child(odd) textarea  { transform: rotate(-0.8deg); }
+.tc-note:nth-child(even) textarea { transform: rotate(0.8deg); }
+.tc-note textarea:focus { outline: 2px solid var(--teal); transform: none; }
+.tc-note-del {
+  position: absolute;
+  top: 6px;
+  left: 4px;
+  width: 22px;
+  height: 22px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+.tc-note-del:hover { background: rgba(11, 79, 85, 0.1); color: var(--teal-dark); }
+
+.tc-add-note {
+  background: var(--white);
+  border: 1.5px dashed var(--teal);
+  border-radius: 999px;
+  padding: 4px 14px;
+  color: var(--teal);
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+.tc-add-note:hover { background: var(--mint); }
+
+/* מטריצה: ארבעה אזורים, ובמרכז שם הפרסונה */
+.tc-matrix {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.tc-area {
+  background: var(--white);
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 170px;
+}
+.tc-area:nth-child(2),
+.tc-area:nth-child(3) { background: var(--mint); }
+.tc-area h4 { margin: 0 0 10px; color: var(--teal-dark); font-size: 1rem; }
+.tc-area h4 small { font-weight: 400; color: var(--text-muted); font-size: 0.85rem; }
+.tc-matrix.has-center .tc-area { padding-bottom: 28px; }
+
+.tc-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--teal-dark);
+  color: var(--white);
+  border-radius: 999px;
+  padding: 6px 16px 6px 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  max-width: 45%;
+  box-shadow: 0 4px 12px rgba(11, 79, 85, 0.25);
+  pointer-events: none;
+}
+.tc-center svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--yellow); --flower-center: var(--white); }
+.tc-center span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- כלים על הפתק: נקודת כאב והעברה ---------- */
+.tc-note-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+.tc-note-tools button {
+  background: var(--white);
+  border: 1px solid var(--teal-light);
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 0.78rem;
+  color: var(--teal-dark);
+}
+.tc-note-tools button:hover { border-color: var(--teal); }
+.tc-note-tools [data-role="toggle-pain"][aria-pressed="true"] {
+  background: var(--pain);
+  border-color: var(--pain);
+  color: var(--white);
+}
+.tc-drag {
+  cursor: grab;
+  color: var(--text-muted);
+  padding: 0 4px;
+  font-size: 1rem;
+  user-select: none;
+}
+
+/* פתק שמסומן כנקודת כאב או חסם */
+.tc-note.is-pain textarea {
+  background: var(--pain-soft);
+  border-top-color: var(--pain);
+  box-shadow: 0 0 0 2px var(--pain), 0 3px 10px rgba(11, 79, 85, 0.1);
+}
+.tc-note.is-pain .tc-note-del { top: 30px; }   /* מתחת לתגית "נקודת כאב" */
+.tc-pain-tag {
+  display: inline-block;
+  background: var(--pain);
+  color: var(--white);
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0 8px;
+  margin-bottom: 4px;
+}
+
+/* תפריט "העברה ל…" */
+.tc-move-menu {
+  margin-top: 6px;
+  background: var(--white);
+  border: 1.5px solid var(--teal);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+  box-shadow: var(--shadow);
+}
+.tc-move-menu span { color: var(--text-muted); }
+.tc-move-menu button {
+  background: var(--mint);
+  border: none;
+  border-radius: 8px;
+  padding: 5px 8px;
+  text-align: right;
+  color: var(--teal-dark);
+  font-size: 0.85rem;
+}
+.tc-move-menu button:hover { background: var(--teal-light); }
+
+/* גרירה */
+.tc-note.is-dragging { opacity: 0.4; }
+.tc-area.is-drop-target { outline: 3px dashed var(--teal); outline-offset: -3px; }
+.tc-note.just-moved textarea { animation: just-moved 1.2s ease-out; }
+@keyframes just-moved {
+  from { box-shadow: 0 0 0 4px var(--yellow); }
+  to   { box-shadow: 0 3px 10px rgba(11, 79, 85, 0.1); }
+}
+
+/* ---------- מטריצה עם צירים (מפת בעלי עניין) ---------- */
+.tc-axes {
+  display: grid;
+  grid-template-columns: 46px 1fr;
+  grid-template-rows: 1fr auto;
+  gap: 6px;
+}
+.tc-axis-y {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+.tc-axis-y span { text-align: center; line-height: 1.25; }
+.tc-axis-y i,
+.tc-axis-x i { display: block; background: var(--teal-light); border-radius: 2px; }
+.tc-axis-y i { width: 3px; flex-grow: 1; }
+.tc-axis-x {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--teal);
+}
+.tc-axis-x i { height: 3px; flex-grow: 1; }
+.tc-axis-x span::before { content: '◀ '; }
+.tc-axis-x span:first-child::before { content: ''; }
+.tc-axis-x span:first-child::after { content: ' ▶'; }
+/* במפה עם צירים, אזורים בצבעים מתחלפים כמו לוח */
+.tc-matrix.keep-grid .tc-area { min-height: 150px; }
+.tc-matrix.keep-grid .tc-notes { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+
+/* ---------- טבלת עבודה (מסע לקוח) ---------- */
+.tt-scroll { overflow-x: auto; padding-bottom: 6px; }
+.tt-grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(var(--tt-rows), auto);
+  grid-template-columns: 100px repeat(var(--tt-cols), minmax(155px, 1fr));
+  gap: 8px;
+}
+.tt-corner { min-height: 1px; }
+.tt-row-label {
+  position: sticky;      /* נשאר גלוי כשגוללים את הטבלה הצידה */
+  right: 0;
+  z-index: 1;
+  background: var(--teal-dark);
+  color: var(--white);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.tt-row-label small { opacity: 0.85; font-size: 0.8rem; }
+
+.tt-col-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--yellow-soft);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+.tt-col-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--teal-dark);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+}
+.tt-col-head input {
+  width: 100%;
+  min-width: 0;
+  border: 1.5px dashed transparent;
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  color: var(--teal-dark);
+  padding: 4px 6px;
+  border-radius: 6px;
+}
+.tt-col-head input:hover { border-color: var(--yellow); }
+.tt-col-head input:focus { outline: none; border-style: solid; border-color: var(--teal); background: var(--white); }
+
+.tt-cell {
+  background: var(--white);
+  border-radius: 10px;
+  padding: 8px;
+}
+.tt-cell .tc-notes { grid-template-columns: 1fr; gap: 8px; }
+.tt-cell .tc-note textarea { min-height: 60px; font-size: 0.9rem; }
+.tt-cell-label { display: none; }   /* מוצג רק בטלפון */
+
+/* ---------- התאמה למסכים ---------- */
+@media (max-width: 900px) {
+  .project-layout { grid-template-columns: 1fr; }
+  .feedback-panel { position: static; max-height: none; overflow: visible; }
+  .stage-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 700px) {
+  .demo-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .panel { padding: 20px; }
+  .form-row { grid-template-columns: 1fr; }
+  .stage-grid { grid-template-columns: 1fr; }
+
+  .tpl-item { flex-wrap: wrap; }
+  .tpl-item .btn { margin-right: 54px; }   /* מתחת לטקסט, מיושר אליו */
+  .ws-board { grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* בטלפון: אזורי המטריצה זה מתחת לזה, ושם הפרסונה מעליהם */
+  .tv-head { flex-direction: column; gap: 8px; }
+  .tc { padding: 12px; }
+  .tc-matrix { grid-template-columns: 1fr; }
+  .tc-area { min-height: 0; }
+  .tc-matrix.has-center .tc-area { padding-bottom: 12px; }
+  .tc-center { position: static; transform: none; order: -1; max-width: 100%; justify-self: start; }
+  .tc-notes { grid-template-columns: 1fr 1fr; }
+
+  /* מפת בעלי עניין: נשארת 2×2 גם בטלפון, כי המיקום במפה הוא חלק מהמשמעות */
+  .tc-matrix.keep-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tc-matrix.keep-grid .tc-area { min-height: 120px; padding: 8px; }
+  .tc-matrix.keep-grid .tc-area h4 { font-size: 0.85rem; }
+  .tc-matrix.keep-grid .tc-area h4 small { display: block; font-size: 0.75rem; }
+  .tc-matrix.keep-grid .tc-notes { grid-template-columns: 1fr; }
+  .tc-drag { display: none; }   /* בטלפון מעבירים עם "⇄ העברה", בלי גרירה */
+  .tc-axes { grid-template-columns: 40px 1fr; gap: 4px; }
+  .tc-axis-y, .tc-axis-x { font-size: 0.7rem; }
+
+  /* מסע לקוח: בטלפון כל שלב הוא כרטיס, והתאים זה מתחת לזה */
+  .tt-scroll { overflow: visible; }
+  .tt-grid { display: block; min-width: 0; }
+  .tt-corner, .tt-row-label { display: none; }
+  .tt-col-head { margin-top: 14px; }
+  .tt-cell { margin-top: 6px; }
+  .tt-cell-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--teal); margin-bottom: 6px; }
+  .tt-cell .tc-notes { grid-template-columns: 1fr 1fr; }
+}
