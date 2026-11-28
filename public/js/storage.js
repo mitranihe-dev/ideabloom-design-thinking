@@ -7,7 +7,8 @@
 // נחליף את מה שקורה כאן, ושאר האפליקציה לא תצטרך להשתנות.
 // =========================================================
 
-const STORAGE_KEY = 'ideabloom-demo';
+const STORAGE_KEY = 'ideabloom-demo';          // הפרויקט, התוצרים והמשובים
+const LIBRARY_KEY = 'ideabloom-library';       // ספריית התבניות של המנחה
 
 const Store = {
 
@@ -83,6 +84,36 @@ const Store = {
   reset() {
     try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* אין מה למחוק */ }
     return Store.copy(DEMO_DATA);
+  },
+
+  // ---------- ספריית התבניות (של המנחה) ----------
+  // נשמרת במפתח נפרד, כדי ש"איפוס ההדגמה" (פרויקט, תוצרים ומשובים)
+  // לא ימחק את התבניות שהמנחה בנתה. הלוגיקה עצמה נמצאת ב-template-library.js.
+
+  // מחזיר את הספרייה השמורה, או null אם עוד לא נשמרה (או שהיא פגומה)
+  loadLibrary() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LIBRARY_KEY));
+      if (saved && saved.schemaVersion === 1 && Array.isArray(saved.templates)) return saved;
+    } catch (error) {
+      // פגום או חסום: מתחילים מהמצב ההתחלתי
+    }
+    return null;
+  },
+
+  // שומר את הספרייה. מחזיר false אם השמירה נכשלה.
+  saveLibrary(library) {
+    try {
+      localStorage.setItem(LIBRARY_KEY, JSON.stringify(library));
+      return true;
+    } catch (error) {
+      return false;
+    }
+  },
+
+  // מוחק את הספרייה השמורה. בטעינה הבאה היא תיבנה מחדש מ-data/templates.js
+  resetLibrary() {
+    try { localStorage.removeItem(LIBRARY_KEY); } catch (error) { /* אין מה למחוק */ }
   },
 
   // ---------- כלי עזר ----------

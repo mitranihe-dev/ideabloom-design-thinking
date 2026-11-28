@@ -770,6 +770,75 @@ a.fb-context:hover { background: var(--yellow-soft); }
 .tc-head p { margin: 0 0 12px; font-size: 0.9rem; color: var(--text-muted); }
 .tc-empty { margin: 0; font-size: 0.88rem; color: var(--text-muted); }
 
+/* ---------- שורות ופריסות בתבנית (template-layout.js) ----------
+   ארבע פריסות. בעברית הרכיב הראשון בשורה מופיע מימין. */
+.tc-row { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.tc-row--half        { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.tc-row--wide-narrow { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.tc-row--narrow-wide { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+.tc-row > .tc { min-width: 0; height: 100%; }
+
+/* ---------- תמונה או סקיצה ---------- */
+.tc-image { display: grid; gap: 10px; }
+.tc-image img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  object-fit: contain;
+  background: var(--white);
+  border-radius: 10px;
+  box-shadow: 0 3px 10px rgba(11, 79, 85, 0.1);
+}
+.tc-image-empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  text-align: center;
+  border: 2px dashed var(--teal-light);
+  border-radius: 12px;
+  background: var(--white);
+}
+.tc-image-empty > span { font-size: 2rem; }
+.tc-image-empty small { color: var(--text-muted); font-size: 0.82rem; }
+.tc-image-pick input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.tc-image-pick span {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--teal-dark);
+  color: var(--white);
+  font-weight: 500;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.tc-image-pick input:focus-visible + span { outline: 3px solid var(--yellow); outline-offset: 2px; }
+.tc-image-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tc-image-tools .tc-image-pick span { background: var(--white); color: var(--teal-dark); border: 1.5px solid var(--teal); padding: 5px 14px; font-size: 0.86rem; }
+.tc-image-del {
+  border: 0; background: none; font: inherit; font-size: 0.86rem; font-weight: 500;
+  color: var(--pain); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.tc-caption {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--text);
+  background: var(--white);
+  border: 1.5px solid var(--teal-light);
+  border-radius: 10px;
+  resize: vertical;
+}
+.tc-caption:focus { outline: none; border-color: var(--teal); }
+
+/* ---------- רכיב הנחיות בתוך הקנבס (לתצוגה בלבד) ---------- */
+.tc.tc-type-guide { background: var(--yellow-soft); border: 1.5px dashed var(--yellow); }
+.tc-guide { display: flex; gap: 12px; align-items: flex-start; }
+.tc-guide-icon { font-size: 1.4rem; line-height: 1.2; }
+.tc-guide h3 { font-size: 1.05rem; color: var(--teal-dark); margin-bottom: 4px; }
+.tc-guide p { margin: 0 0 6px; font-size: 0.93rem; }
+.tc-guide ul { margin: 0; padding-inline-start: 18px; font-size: 0.92rem; display: grid; gap: 4px; }
+
 /* כתיבה חופשית ושדות */
 .tc-freetext,
 .tc-fields input {
@@ -1070,6 +1139,8 @@ a.fb-context:hover { background: var(--yellow-soft); }
 }
 .tt-col-head input:hover { border-color: var(--yellow); }
 .tt-col-head input:focus { outline: none; border-style: solid; border-color: var(--teal); background: var(--white); }
+/* כותרת עמודה קבועה (כשהמנחה קבעה את הכותרות בתבנית) */
+.tt-col-title { font-weight: 700; color: var(--teal-dark); padding: 4px 6px; }
 
 .tt-cell {
   background: var(--white);
@@ -1100,6 +1171,9 @@ a.fb-context:hover { background: var(--yellow-soft); }
   /* בטלפון: אזורי המטריצה זה מתחת לזה, ושם הפרסונה מעליהם */
   .tv-head { flex-direction: column; gap: 8px; }
   .tc { padding: 12px; }
+  /* בטלפון כל הרכיבים בטור אחד, לפי סדר הקריאה */
+  .tc-row--half, .tc-row--wide-narrow, .tc-row--narrow-wide { grid-template-columns: minmax(0, 1fr); }
+  .tc-slot-empty { display: none; }
   .tc-matrix { grid-template-columns: 1fr; }
   .tc-area { min-height: 0; }
   .tc-matrix.has-center .tc-area { padding-bottom: 12px; }

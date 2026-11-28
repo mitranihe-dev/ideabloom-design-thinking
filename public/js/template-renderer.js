@@ -56,7 +56,10 @@ const TemplateRenderer = {
   // ---------- הצגה ----------
 
   // מציג את התוצר בתוך container.
-  // options = { canEdit, userId, onChange }  onChange נקרא אחרי כל שינוי בתוכן.
+  // options = { canEdit, userId, onChange, trySave }
+  //   onChange  נקרא אחרי כל שינוי בתוכן
+  //   trySave   (לא חובה) שומר מיד ומחזיר האם הצליח. משמש אחרי העלאת תמונה,
+  //             כדי שתמונה שלא נכנסה לזיכרון לא תחסום את שמירת שאר העבודה.
   mount(container, artifact, options) {
     // openMoveNote = הפתק שתפריט "העברה ל…" שלו פתוח כרגע
     const ctx = { canEdit: options.canEdit, content: artifact.content, openMoveNote: null };
@@ -64,14 +67,24 @@ const TemplateRenderer = {
     // גובה תיבת טקסט מתאים את עצמו לתוכן
     const fit = (box) => { box.style.height = 'auto'; box.style.height = `${box.scrollHeight}px`; };
 
+    // רכיב אחד
+    function sectionHtml(def) {
+      const component = Components[def.type];
+      if (!component) {
+        return `<section class="tc"><p class="tc-empty">החלק "${UI.escape(def.title || def.id)}" עוד לא נתמך בגרסה הזו.</p></section>`;
+      }
+      return `<section class="tc tc-type-${def.type}">${component.render(def, TemplateRenderer.dataFor(artifact, def), ctx)}</section>`;
+    }
+
     function render(focusNoteId) {
-      container.innerHTML = artifact.templateSnapshot.components.map((def) => {
-        const component = Components[def.type];
-        if (!component) {
-          return `<section class="tc"><p class="tc-empty">החלק "${UI.escape(def.title || def.id)}" עוד לא נתמך בגרסה הזו.</p></section>`;
-        }
-        return `<section class="tc tc-type-${def.type}">${component.render(def, TemplateRenderer.dataFor(artifact, def), ctx)}</section>`;
-      }).join('');
+      // הרכיבים מוצגים בשורות, לפי הפריסה שבתבנית (template-layout.js).
+      // תבנית בלי פריסה: כל רכיב בשורה משלו, ברוחב מלא.
+      const template = artifact.templateSnapshot;
+      const byId = Object.fromEntries(template.components.map((c) => [c.id, c]));
+      container.innerHTML = Layout.rowsOf(template).map((row) => `
+        <div class="tc-row tc-row--${row.layout}">
+          ${row.components.map((id) => (id ? sectionHtml(byId[id]) : '<div class="tc-slot-empty" aria-hidden="true"></div>')).join('')}
+        </div>`).join('');
 
       container.querySelectorAll('textarea').forEach(fit);
       if (focusNoteId) {
@@ -105,6 +118,8 @@ const TemplateRenderer = {
         note.updatedAt = Store.now();
       } else if (role === 'col-title') {
         artifact.content[el.dataset.comp].columns[el.dataset.col] = el.value;
+      } else if (role === 'image-caption') {
+        artifact.content[el.dataset.comp].caption = el.value;
       } else {
         return;
       }
@@ -140,6 +155,14 @@ const TemplateRenderer = {
         options.onChange();
       }
 
+      // הסרת תמונה
+      if (button.dataset.role === 'image-del') {
+        if (!confirm('להסיר את התמונה? ההסבר יישאר.')) return;
+        artifact.content[button.dataset.comp].image = null;
+        render();
+        options.onChange();
+      }
+
       // סימון או ביטול סימון של נקודת כאב
       if (button.dataset.role === 'toggle-pain') {
         const { note } = findNote(button);
@@ -171,6 +194,36 @@ const TemplateRenderer = {
           }
         }
       }
+    });
+
+    // ---------- העלאת תמונה או סקיצה ----------
+    // התמונה מוקטנת לפני השמירה (UI.shrinkImage), כדי שתיכנס בזיכרון של הדפדפן
+    container.addEventListener('change', async (event) => {
+      const input = event.target;
+      if (input.dataset.role !== 'image-file' || !options.canEdit || !input.files.length) return;
+      const file = input.files[0];
+      if (!file.type.startsWith('image/')) {
+        showToast('אפשר להעלות כאן רק תמונה. מסמכים מוסיפים כקישור במרחב החופשי.');
+        return;
+      }
+      const data = artifact.content[input.dataset.comp];
+      const previous = data.image;
+      try {
+        data.image = await UI.shrinkImage(file);
+      } catch (error) {
+        showToast('⚠️ לא הצלחנו לקרוא את התמונה. אפשר לנסות קובץ אחר.');
+        return;
+      }
+      // אם הזיכרון של הדפדפן מלא, מחזירים את המצב הקודם, כדי ששאר העבודה תמשיך להישמר
+      if (options.trySave && !options.trySave()) {
+        data.image = previous;
+        render();
+        options.trySave();
+        showToast('⚠️ התמונה לא נשמרה, כי הזיכרון של הדפדפן מלא. אפשר למחוק תמונות אחרות ולנסות שוב.');
+        return;
+      }
+      render();
+      options.onChange();
     });
 
     // ---------- גרירת פתקים בין אזורים (במחשב) ----------

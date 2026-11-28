@@ -7,6 +7,7 @@
 
 let state = Store.load();
 let project = Store.getMyProject(state);
+const library = Library.load();   // ספריית התבניות של המנחה (template-library.js)
 
 const detailsBox  = document.getElementById('project-details');
 const feedbackBox = document.getElementById('feedback-panel');
@@ -148,7 +149,7 @@ function saveDetails(event) {
 function renderJourney() {
   journeyBox.innerHTML = STAGES.map((stage) => {
     const isCurrent = stage.id === project.currentStage;
-    const tools = TEMPLATES.filter((t) => t.stage === stage.id);
+    const tools = Library.forStage(library, stage.id);   // התבניות שהסטודנטים רואים, לפי הסדר
     const outputs = Store.countStageOutputs(state, project.id, stage.id);
     const conversations = Feedback.threadsFor(state, project.id, { level: 'stage', stage: stage.id }).length;
 

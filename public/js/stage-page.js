@@ -12,6 +12,7 @@
 
 let state = Store.load();
 let project = Store.getMyProject(state);
+const library = Library.load();   // ספריית התבניות של המנחה (template-library.js)
 
 const params = new URLSearchParams(location.search);
 
@@ -94,7 +95,9 @@ function toolItemHtml(template, artifact, canEdit) {
   let action;
 
   if (artifact) {
-    status = `<span class="tpl-saved">✓ העותק שלנו · עודכן ${UI.formatDate(artifact.updatedAt)}</span>`;
+    // אם התבנית הועברה לשלב אחר, העותק נשאר בשלב שבו נוצר, ומציינים איפה הוא
+    const where = artifact.stage !== stage.id ? ` · נמצא בשלב ${artifact.stage}` : '';
+    status = `<span class="tpl-saved">✓ העותק שלנו${where} · עודכן ${UI.formatDate(artifact.updatedAt)}</span>`;
     action = `<a class="btn btn-template btn-compact" href="${artifactUrl(artifact)}">המשך עבודה</a>`;
   } else if (template.status === 'ready') {
     action = canEdit
@@ -123,11 +126,12 @@ function toolItemHtml(template, artifact, canEdit) {
 
 function renderTemplates() {
   const canEdit = Store.canEdit(state, project);
-  const tools = TEMPLATES.filter((t) => t.stage === stage.id);
+  // התבניות של השלב מתוך ספריית המנחה: לפי הסדר שלה, בלי תבניות מוסתרות
+  const tools = Library.forStage(library, stage.id);
   const toolIds = tools.map((t) => t.id);
 
-  // תוצרים בשלב הזה שהתבנית שלהם כבר לא משויכת אליו (למשל אם השיוך שונה בעתיד).
-  // הם לא נעלמים: מוצגים לפי המבנה ששמור בהם.
+  // תוצרים בשלב הזה שהתבנית שלהם כבר לא מוצגת בו: התבנית הוסתרה, או הועברה לשלב אחר.
+  // הם לא נעלמים: נשארים בשלב שבו נוצרו, ומוצגים לפי המבנה ששמור בהם.
   const others = state.artifacts.filter((a) =>
     a.projectId === project.id && a.stage === stage.id && !toolIds.includes(a.templateId));
 
@@ -149,7 +153,10 @@ templatesBox.addEventListener('click', (event) => {
   const button = event.target.closest('[data-create]');
   if (!button) return;
 
-  const template = TEMPLATES.find((t) => t.id === button.dataset.create);
+  // יוצרים עותק תמיד מהגרסה האחרונה שפורסמה בספרייה
+  const record = Library.find(library, button.dataset.create);
+  if (!record || record.hidden || !Library.latest(record)) return;
+  const template = Library.studentTemplate(record);
   const existing = Store.findArtifact(state, project.id, template.id);
   if (existing) { location.href = artifactUrl(existing); return; }
 
@@ -235,6 +242,15 @@ function renderTemplateView() {
     canEdit: Store.canEdit(state, project),
     userId: state.session.userId,
     onChange: scheduleSave,
+    // שמירה מיידית (אחרי העלאת תמונה). מחזיר האם הצליחה, בלי הודעה כפולה.
+    trySave: () => {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      openArtifact.updatedAt = Store.now();
+      const ok = Store.save(state);
+      setSaveStatus(ok ? 'saved' : 'error');
+      return ok;
+    },
   });
 }
 
@@ -377,32 +393,6 @@ function cleanUrl(raw) {
   }
 }
 
-// מקטינה תמונה לפני השמירה, כדי שתיכנס בזיכרון של הדפדפן.
-// הצלע הארוכה עד 1200 פיקסלים, בפורמט JPEG.
-function shrinkImage(file, maxSize = 1200, quality = 0.8) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = reject;
-    reader.onload = () => {
-      const img = new Image();
-      img.onerror = reject;
-      img.onload = () => {
-        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#fff';                      // רקע לבן לתמונות שקופות
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL('image/jpeg', quality));
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
-  });
-}
-
 // קורא את הטופס ובודק אותו. מחזיר את השדות, או הודעת שגיאה.
 async function readForm(form, type, isEdit) {
   const get = (name) => (form.elements[name] ? form.elements[name].value.trim() : '');
@@ -422,7 +412,7 @@ async function readForm(form, type, isEdit) {
   if (!file) return { error: 'צריך לבחור תמונה.' };
   if (!file.type.startsWith('image/')) return { error: 'אפשר להעלות רק תמונות. מסמכים מוסיפים כקישור.' };
   try {
-    return { image: await shrinkImage(file), caption: get('caption') };
+    return { image: await UI.shrinkImage(file), caption: get('caption') };
   } catch (error) {
     return { error: 'לא הצלחנו לקרוא את התמונה. אפשר לנסות תמונה אחרת.' };
   }
@@ -491,8 +481,11 @@ function renderAll() {
     templatesBox.hidden = true;
     spaceBox.hidden = true;
     templateBox.hidden = false;
-    // תבנית רחבה (עם טבלה, כמו מסע לקוח) מקבלת את כל רוחב המסך, והמשוב יורד מתחתיה
-    const isWide = openArtifact.templateSnapshot.components.some((c) => c.type === 'table');
+    // תבנית רחבה (עם טבלה, כמו מסע לקוח, או עם שורות של שני רכיבים, כמו פוסטר הפרויקט)
+    // מקבלת את כל רוחב המסך, והמשוב יורד מתחתיה
+    const snapshot = openArtifact.templateSnapshot;
+    const isWide = snapshot.components.some((c) => c.type === 'table')
+      || Layout.rowsOf(snapshot).some((row) => row.layout !== 'full');
     document.querySelector('.project-layout').classList.toggle('is-wide', isWide);
     renderTemplateView();
     Feedback.renderPanel(feedbackBox, state, project, {

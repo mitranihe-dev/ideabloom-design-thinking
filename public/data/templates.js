@@ -14,6 +14,12 @@
 //   status      'planned' = מופיעה בשמה בלבד · 'ready' = אפשר לעבוד בה
 //   guidance    הנחיות ושאלות מנחות: { intro: 'פתיח', questions: ['שאלה', ...] }
 //   components  רשימת הרכיבים שמרכיבים את התבנית, לפי הסדר שבו יוצגו.
+//   rows        (לא חובה) פריסה: שורות, ולכל שורה פריסה ומזהי הרכיבים שבה. ראו js/template-layout.js
+//   hidden      (לא חובה) true = התבנית נכנסת לספרייה מוסתרת מהסטודנטים
+//
+// מאז שלב פיתוח 3, הקובץ הזה הוא רק "המצב ההתחלתי" של ספריית הכלים.
+// את התבניות עצמן עורכים בספרייה (admin.html). תבנית חדשה שמוסיפים כאן
+// נכנסת לספרייה אוטומטית. תבנית שכבר בספרייה לא מתעדכנת מכאן.
 //
 // סוגי הרכיבים (type), והשדות של כל אחד:
 //   'freeText'  אזור כתיבה חופשית          title, prompt, placeholder
@@ -201,4 +207,39 @@ const TEMPLATES = [
   { id: 'implementation-steps', version: 1, stage: 6, status: 'planned', name: 'שלבי הטמעה',   description: 'איך הפתרון ייכנס לשימוש' },
   { id: 'success-metrics',      version: 1, stage: 6, status: 'planned', name: 'מדדי הצלחה',   description: 'איך נדע שהצלחנו' },
   { id: 'project-poster',       version: 1, stage: 6, status: 'planned', name: 'פוסטר הפרויקט', description: 'הפרויקט כולו בעמוד אחד' },
+
+  // ---------- דוגמה למנחה: פריסות ורכיב תמונה ----------
+  // נכנסת לספרייה מוסתרת, כדי להתרשם מהפריסות בלי לבנות תבנית מחדש.
+  // אפשר לפתוח אותה בעורך ובתצוגה המקדימה, לשכפל אותה, או להחזיר אותה לשימוש כדי לנסות כסטודנט.
+  {
+    id: 'layout-example',
+    version: 1,
+    stage: 6,
+    status: 'ready',
+    hidden: true,
+    name: 'דוגמה: פריסות ותמונה',
+    description: 'תבנית לדוגמה עם שלוש פריסות שונות ורכיב תמונה או סקיצה',
+    guidance: {
+      intro: 'זו תבנית לדוגמה. היא מראה איך שורות עם פריסות שונות נראות לסטודנטים.',
+      questions: ['איזו פריסה מתאימה לאיזה סוג תוכן?', 'מה כדאי להציב ברוחב מלא, ומה בצד?'],
+    },
+    components: [
+      { id: 'about', type: 'guide', title: 'מה רואים כאן?',
+        text: 'כל שורה בתבנית בנויה בפריסה אחרת. בטלפון כל הרכיבים מופיעים זה מתחת לזה.',
+        items: ['שורה 2: רחב מימין, צר משמאל', 'שורה 3: שני רכיבים שווים', 'שורה 4: צר מימין, רחב משמאל'] },
+      { id: 'sketch', type: 'image', title: 'סקיצת המסך הראשי',
+        prompt: 'העלו צילום של סקיצה על נייר, או צילום מסך.', captionPlaceholder: 'מה רואים בסקיצה?' },
+      { id: 'screen-notes', type: 'notes', title: 'מה יש במסך?', prompt: 'פתק לכל חלק במסך.' },
+      { id: 'audience', type: 'freeText', title: 'למי זה מיועד?', prompt: 'מי ישתמש באפליקציה?', placeholder: 'המשתמשים שלנו הם…' },
+      { id: 'value', type: 'notes', title: 'הערך למשתמשים', prompt: 'מה הם ירוויחו? פתק לכל ערך.' },
+      { id: 'mvp', type: 'notes', title: 'MVP', prompt: 'מה חייב להיות בגרסה הראשונה?' },
+      { id: 'solution', type: 'freeText', title: 'הפתרון המוצע', prompt: 'תארו את הפתרון בכמה משפטים.', placeholder: 'האפליקציה שלנו…' },
+    ],
+    rows: [
+      { id: 'row-about',    layout: 'full',        components: ['about'] },
+      { id: 'row-sketch',   layout: 'wide-narrow', components: ['sketch', 'screen-notes'] },
+      { id: 'row-audience', layout: 'half',        components: ['audience', 'value'] },
+      { id: 'row-solution', layout: 'narrow-wide', components: ['mvp', 'solution'] },
+    ],
+  },
 ];

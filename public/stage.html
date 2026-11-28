@@ -15,8 +15,10 @@
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 
   <!-- העיצוב המשותף של מסך הבית, ועיצוב המסכים החדשים -->
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="workspace.css">
+  <!-- ?v=… = מספר הגרסה של הקבצים. כשמשנים קובץ CSS או JS, מעלים את המספר בכל ארבעת המסכים
+       (project, stage, admin, template-editor), כדי שהדפדפן יטען את הגרסה החדשה ולא עותק ישן שנשמר אצלו -->
+  <link rel="stylesheet" href="styles.css?v=3.5.1">
+  <link rel="stylesheet" href="workspace.css?v=3.5.1">
 </head>
 <body class="app-page">
 
@@ -64,6 +66,8 @@
         <!-- מתג "צפייה בתור": בעלת הפרויקט או עמית (נבנה ב-js/ui-helpers.js) -->
         <div class="view-switch" id="view-switch" role="group" aria-label="צפייה בתור"></div>
         <button class="demo-reset" id="reset-demo">איפוס ההדגמה</button>
+        <!-- ממשק המנחה: ספריית הכלים והתבניות -->
+        <a class="demo-reset" href="admin.html">ספריית הכלים (מנחה)</a>
       </div>
     </div>
   </div>
@@ -103,16 +107,18 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- הסדר חשוב: קודם הכלים והנתונים, ובסוף הקוד שמפעיל את המסך -->
-  <script src="script.js"></script>
-  <script src="data/stages.js"></script>
-  <script src="data/templates.js"></script>
-  <script src="data/demo-project.js"></script>
-  <script src="data/feedback-guide.js"></script>
-  <script src="js/storage.js"></script>
-  <script src="js/ui-helpers.js"></script>
-  <script src="js/feedback.js"></script>
-  <script src="js/components.js"></script>
-  <script src="js/template-renderer.js"></script>
-  <script src="js/stage-page.js"></script>
+  <script src="script.js?v=3.5.1"></script>
+  <script src="data/stages.js?v=3.5.1"></script>
+  <script src="data/templates.js?v=3.5.1"></script>
+  <script src="data/demo-project.js?v=3.5.1"></script>
+  <script src="data/feedback-guide.js?v=3.5.1"></script>
+  <script src="js/storage.js?v=3.5.1"></script>
+  <script src="js/ui-helpers.js?v=3.5.1"></script>
+  <script src="js/template-layout.js?v=3.5.1"></script>
+  <script src="js/template-library.js?v=3.5.1"></script>
+  <script src="js/feedback.js?v=3.5.1"></script>
+  <script src="js/components.js?v=3.5.1"></script>
+  <script src="js/template-renderer.js?v=3.5.1"></script>
+  <script src="js/stage-page.js?v=3.5.1"></script>
 </body>
 </html>

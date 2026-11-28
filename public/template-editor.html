@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<!--
+  עורך התבניות (ממשק המנחה). פותחים תבנית לפי הכתובת:
+  template-editor.html?id=golden-questions
+  עריכה נשמרת כטיוטה. תצוגה מקדימה לא שומרת כלום. פרסום יוצר גרסה חדשה.
+  התוכן נבנה מתוך js/template-editor.js. בגרסת ההדגמה אין הרשאות ניהול אמיתיות.
+-->
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>עורך התבניות | סטודיו רעיונות</title>
+
+  <!-- גופן עברי מגוגל: Rubik -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+  <!-- העיצוב המשותף, עיצוב המסכים החדשים, ועיצוב מסכי הניהול -->
+  <!-- ?v=… = מספר הגרסה של הקבצים. כשמשנים קובץ CSS או JS, מעלים את המספר בכל ארבעת המסכים
+       (project, stage, admin, template-editor), כדי שהדפדפן יטען את הגרסה החדשה ולא עותק ישן שנשמר אצלו -->
+  <link rel="stylesheet" href="styles.css?v=3.5.1">
+  <link rel="stylesheet" href="workspace.css?v=3.5.1">
+  <link rel="stylesheet" href="admin.css?v=3.5.1">
+</head>
+<body class="app-page admin-page">
+
+  <!-- ציור הפרח (זהה לזה שב-index.html) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="flower" viewBox="0 0 100 100">
+      <g fill="currentColor">
+        <ellipse cx="50" cy="24" rx="13" ry="22" />
+        <ellipse cx="50" cy="24" rx="13" ry="22" transform="rotate(60 50 50)" />
+        <ellipse cx="50" cy="24" rx="13" ry="22" transform="rotate(120 50 50)" />
+        <ellipse cx="50" cy="24" rx="13" ry="22" transform="rotate(180 50 50)" />
+        <ellipse cx="50" cy="24" rx="13" ry="22" transform="rotate(240 50 50)" />
+        <ellipse cx="50" cy="24" rx="13" ry="22" transform="rotate(300 50 50)" />
+      </g>
+      <circle cx="50" cy="50" r="11" fill="var(--flower-center, #F5C542)" />
+    </symbol>
+  </svg>
+
+  <!-- ===================== אזור עליון ===================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <svg class="brand-flower"><use href="#flower" /></svg>
+        <span class="brand-text">
+          <strong>סטודיו רעיונות</strong>
+          <small>Design Thinking for L&amp;D</small>
+        </span>
+      </a>
+
+      <nav class="main-nav">
+        <a href="admin.html">ספריית הכלים</a>
+        <a href="project.html">מסך הפרויקט</a>
+      </nav>
+
+      <button class="avatar" data-soon="אזור אישי" aria-label="האזור האישי שלי">מ</button>
+    </div>
+  </header>
+
+  <!-- ===================== פס גרסת ההדגמה ===================== -->
+  <div class="demo-banner" role="note">
+    <div class="container demo-inner">
+      <p><strong>גרסת הדגמה · ממשק המנחה.</strong> השינויים נשמרים רק בדפדפן הזה, ועוד אין הרשאות ניהול אמיתיות.</p>
+      <div class="demo-tools">
+        <a class="demo-reset" href="project.html">חזרה לאפליקציה</a>
+      </div>
+    </div>
+  </div>
+
+  <main class="container page-main">
+
+    <a href="admin.html" class="back-link">→ חזרה לספריית הכלים</a>
+
+    <!-- כותרת: שם התבנית, סטטוס ומצב השמירה -->
+    <section id="ed-head" class="ed-head"></section>
+
+    <!-- מעבר בין עריכה לתצוגה מקדימה, ופעולות הפרסום -->
+    <div id="ed-bar" class="ed-bar"></div>
+
+    <div class="ed-layout">
+      <!-- העריכה עצמה, או התצוגה המקדימה -->
+      <div id="ed-main" class="ed-main"></div>
+
+      <!-- הגרסאות שפורסמו, והסבר קצר -->
+      <aside id="ed-side" class="ed-side" aria-label="גרסאות והסבר"></aside>
+    </div>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>סטודיו רעיונות · קורס Design Thinking for L&amp;D · גרסת הדגמה</p>
+    </div>
+  </footer>
+
+  <!-- הודעה קופצת -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- הסדר חשוב: קודם הכלים והנתונים, ובסוף הקוד שמפעיל את המסך -->
+  <script src="script.js?v=3.5.1"></script>
+  <script src="data/stages.js?v=3.5.1"></script>
+  <script src="data/templates.js?v=3.5.1"></script>
+  <script src="data/demo-project.js?v=3.5.1"></script>
+  <script src="js/storage.js?v=3.5.1"></script>
+  <script src="js/ui-helpers.js?v=3.5.1"></script>
+  <script src="js/template-layout.js?v=3.5.1"></script>
+  <script src="js/template-library.js?v=3.5.1"></script>
+  <script src="js/components.js?v=3.5.1"></script>
+  <script src="js/template-renderer.js?v=3.5.1"></script>
+  <script src="js/component-editors.js?v=3.5.1"></script>
+  <script src="js/template-editor.js?v=3.5.1"></script>
+</body>
+</html>

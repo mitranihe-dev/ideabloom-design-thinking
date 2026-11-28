@@ -10,7 +10,7 @@
 //            ואיזה פתק פתוח כרגע לתפריט "העברה ל…"
 //
 // הקוד שמגיב להקלדה, ללחיצות ולגרירה נמצא ב-template-renderer.js.
-// רכיב העלאת תמונות (upload) ייבנה כשתהיה תבנית שצריכה אותו.
+// רכיב התמונה (image) משמש לסקיצות ולתמונות, למשל בפוסטר הפרויקט וב-Sketch Wireframe.
 // =========================================================
 
 // כותרת והנחיה קצרה, משותפות לכל הרכיבים
@@ -171,7 +171,9 @@ const Components = {
   },
 
   // ---------- טבלת עבודה: עמודות ושורות, עם פתקים בכל תא ----------
-  // def.columns     [{ id, title, placeholder }]  כותרות העמודות ניתנות לעריכה
+  // def.columns     [{ id, title, placeholder }]
+  // def.columnTitles 'students' (ברירת מחדל) = הסטודנטים כותבים את כותרות העמודות
+  //                  'fixed' = הכותרות קבועות, כפי שהוגדרו בתבנית
   // def.rows        [{ id, title, subtitle }]
   // def.painPoints  אפשר לסמן פתקים כנקודות כאב
   // התוכן: columns = הכותרות שהסטודנטים כתבו, cells = הפתקים בכל תא
@@ -187,14 +189,17 @@ const Components = {
           ${row.subtitle ? `<small>${UI.escape(row.subtitle)}</small>` : ''}
         </div>`).join('');
 
+      const fixed = def.columnTitles === 'fixed';
       const columns = def.columns.map((col, index) => {
         const title = data.columns[col.id] !== undefined ? data.columns[col.id] : (col.title || '');
         return `
           <div class="tt-col-head">
             <span class="tt-col-num">${index + 1}</span>
-            <input data-role="col-title" data-comp="${def.id}" data-col="${col.id}"
+            ${fixed
+              ? `<span class="tt-col-title">${UI.escape(col.title || `עמודה ${index + 1}`)}</span>`
+              : `<input data-role="col-title" data-comp="${def.id}" data-col="${col.id}"
                    value="${UI.escape(title)}" placeholder="${UI.escape(col.placeholder || `שלב ${index + 1}`)}"
-                   aria-label="כותרת שלב ${index + 1}" ${ctx.canEdit ? '' : 'readonly'}>
+                   aria-label="כותרת עמודה ${index + 1}" ${ctx.canEdit ? '' : 'readonly'}>`}
           </div>
           ${def.rows.map((row) => {
             const cellId = `${col.id}__${row.id}`;
@@ -215,6 +220,60 @@ const Components = {
             ${rowLabels}
             ${columns}
           </div>
+        </div>`;
+    },
+  },
+
+  // ---------- הנחיות ושאלות מנחות בתוך הקנבס ----------
+  // רכיב לתצוגה בלבד: הסטודנטים קוראים, ולא כותבים בו.
+  // def.text  פסקת הנחיה · def.items  רשימת שאלות או דגשים
+  guide: {
+    empty: () => ({}),
+    render(def) {
+      const items = (def.items || []).filter((item) => item.trim());
+      return `
+        <div class="tc-guide">
+          <span class="tc-guide-icon" aria-hidden="true">💡</span>
+          <div>
+            ${def.title ? `<h3>${UI.escape(def.title)}</h3>` : ''}
+            ${def.text ? `<p>${UI.escape(def.text)}</p>` : ''}
+            ${items.length ? `<ul>${items.map((item) => `<li>${UI.escape(item)}</li>`).join('')}</ul>` : ''}
+          </div>
+        </div>`;
+    },
+  },
+
+  // ---------- תמונה או סקיצה, עם הסבר ----------
+  // def.captionPlaceholder  טקסט עזר בשדה ההסבר
+  // התוכן: image = התמונה (מוקטנת אוטומטית), caption = ההסבר
+  image: {
+    empty: () => ({ image: null, caption: '' }),
+    render(def, data, ctx) {
+      const label = UI.escape(def.title || 'תמונה או סקיצה');
+      const picker = (text) => `
+        <label class="tc-image-pick">
+          <input type="file" accept="image/*" data-role="image-file" data-comp="${def.id}" aria-label="${label}: ${text}">
+          <span>${text}</span>
+        </label>`;
+
+      return `
+        ${componentHeadHtml(def)}
+        <div class="tc-image">
+          ${data.image
+            ? `<img src="${data.image}" alt="${label}">`
+            : `<div class="tc-image-empty">
+                 <span aria-hidden="true">🖼️</span>
+                 ${ctx.canEdit ? picker('+ העלאת תמונה או סקיצה') : '<p class="tc-empty">עוד לא הועלתה תמונה</p>'}
+                 ${ctx.canEdit ? '<small>אפשר לצלם סקיצה על נייר ולהעלות אותה. התמונה מוקטנת אוטומטית.</small>' : ''}
+               </div>`}
+          ${data.image && ctx.canEdit ? `
+            <div class="tc-image-tools">
+              ${picker('החלפת התמונה')}
+              <button class="tc-image-del" data-role="image-del" data-comp="${def.id}">הסרת התמונה</button>
+            </div>` : ''}
+          <textarea class="tc-caption" data-role="image-caption" data-comp="${def.id}" rows="2"
+                    placeholder="${UI.escape(def.captionPlaceholder || 'מה רואים כאן? הסבר קצר')}"
+                    aria-label="הסבר לתמונה" ${ctx.canEdit ? '' : 'readonly'}>${UI.escape(data.caption)}</textarea>
         </div>`;
     },
   },
