@@ -304,6 +304,49 @@ button { font-family: inherit; cursor: pointer; }
 }
 .card-link:hover { color: var(--teal-dark); text-decoration: underline; }
 
+/* ---------- מבנה המרחבים: "הפרויקט שלי" ברוחב מלא, ומתחתיו שתי כרטיסיות ---------- */
+.spaces-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+/* "הפרויקט שלי": המרחב המרכזי והבולט */
+.space-card-main {
+  grid-column: 1 / -1;          /* תופס את כל הרוחב */
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 28px;
+  padding: 40px;
+  border-top-width: 6px;
+  background: linear-gradient(135deg, var(--mint), var(--white) 65%);
+}
+.space-card-main .space-icon {
+  width: 84px;
+  height: 84px;
+  border-radius: 24px;
+  margin-bottom: 0;
+  background: var(--yellow-soft);
+}
+.space-card-main .space-icon svg { width: 42px; height: 42px; }
+.space-card-main h3 { font-size: clamp(1.5rem, 3.5vw, 2rem); }
+.space-card-main p { margin-bottom: 0; font-size: 1.08rem; max-width: 520px; }
+.space-main-link { align-self: center; white-space: nowrap; position: relative; }
+.space-main-flower {           /* פרח עדין בפינת הכרטיסייה */
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  left: -36px;
+  bottom: -44px;
+  color: var(--teal-light);
+  --flower-center: var(--yellow-soft);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
 /* ---------- 4. מסע החשיבה העיצובית ---------- */
 .journey {
   list-style: none;
@@ -694,4 +737,15 @@ button { font-family: inherit; cursor: pointer; }
   .cards-grid,
   .projects-grid,
   .templates-grid { grid-template-columns: 1fr; }
+
+  /* בטלפון: "הפרויקט שלי" למעלה (עדיין הגדולה והבולטת), ומתחתיה שתי הכרטיסיות זו מתחת לזו */
+  .spaces-grid { grid-template-columns: 1fr; gap: 18px; }
+  .space-card-main {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 28px 24px;
+  }
+  .space-card-main .space-icon { width: 64px; height: 64px; border-radius: 18px; }
+  .space-card-main .space-icon svg { width: 32px; height: 32px; }
+  .space-main-link { justify-self: start; }
 }

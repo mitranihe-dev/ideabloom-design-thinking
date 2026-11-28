@@ -46,8 +46,8 @@
       </a>
 
       <nav class="main-nav">
-        <a href="#spaces">המרחבים</a>
         <a href="#journey">המסע</a>
+        <a href="#spaces">המרחבים</a>
         <a href="#projects">פרויקטים</a>
       </nav>
 
@@ -79,49 +79,7 @@
       </div>
     </section>
 
-    <!-- ===================== 3. שלושת המרחבים ===================== -->
-    <section id="spaces" class="section">
-      <div class="container">
-        <h2 class="section-title">המרחבים שלכם</h2>
-        <p class="section-subtitle">שלוש דרכים להיות חלק מהסטודיו</p>
-
-        <div class="cards-grid">
-
-          <article class="space-card">
-            <div class="space-icon">
-              <!-- אייקון: מחברת -->
-              <svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6V3z"/><path d="M6 3v18M10 8h6M10 12h6M10 16h3"/></svg>
-            </div>
-            <h3>הפרויקט שלי</h3>
-            <p>המקום לתעד את תהליך העבודה: תובנות, סקיצות, ניסויים וכל צעד קדימה.</p>
-            <a class="card-link" href="project.html">כניסה לפרויקט ←</a>
-          </article>
-
-          <article class="space-card">
-            <div class="space-icon">
-              <!-- אייקון: גלריה -->
-              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-            </div>
-            <h3>הפרויקטים שלנו</h3>
-            <p>הכירו את הפרויקטים והרעיונות של חברי הקורס, וקבלו השראה מכיוונים חדשים.</p>
-            <button class="card-link" data-soon="הפרויקטים שלנו">לגלריה ←</button>
-          </article>
-
-          <article class="space-card">
-            <div class="space-icon">
-              <!-- אייקון: בועות שיחה -->
-              <svg viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-3"/></svg>
-            </div>
-            <h3>משתפים ומתייעצים</h3>
-            <p>מרחב בטוח לשאול, להתלבט ולתת משוב עמיתים שעוזר לרעיונות לצמוח.</p>
-            <button class="card-link" data-soon="משתפים ומתייעצים">למרחב המשוב ←</button>
-          </article>
-
-        </div>
-      </div>
-    </section>
-
-    <!-- ===================== 4. מסע החשיבה העיצובית ===================== -->
+    <!-- ===================== 3. מסע החשיבה העיצובית ===================== -->
     <section id="journey" class="section section-tinted">
       <div class="container">
         <h2 class="section-title">מסע החשיבה העיצובית</h2>
@@ -160,6 +118,53 @@
             <p>לתכנן איך הפתרון ייושם, ולהתכונן לפיתוח האפליקציה ב-Vibe Coding</p>
           </li>
         </ol>
+      </div>
+    </section>
+
+    <!-- ===================== 4. שלושת המרחבים ===================== -->
+    <!-- "הפרויקט שלי" הוא המרחב המרכזי: כרטיסייה גדולה ברוחב מלא, ומתחתיה שתי הכרטיסיות האחרות -->
+    <section id="spaces" class="section">
+      <div class="container">
+        <h2 class="section-title">המרחבים שלכם</h2>
+        <p class="section-subtitle">שלוש דרכים להיות חלק מהסטודיו</p>
+
+        <div class="spaces-grid">
+
+          <article class="space-card space-card-main">
+            <!-- פרח דקורטיבי בפינה -->
+            <svg class="space-main-flower" aria-hidden="true"><use href="#flower" /></svg>
+            <div class="space-icon">
+              <!-- אייקון: מחברת -->
+              <svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6V3z"/><path d="M6 3v18M10 8h6M10 12h6M10 16h3"/></svg>
+            </div>
+            <div class="space-main-text">
+              <h3>הפרויקט שלי</h3>
+              <p>המקום לתעד את תהליך העבודה: תובנות, סקיצות, ניסויים וכל צעד קדימה.</p>
+            </div>
+            <a class="btn btn-template space-main-link" href="project.html">כניסה לפרויקט ←</a>
+          </article>
+
+          <article class="space-card">
+            <div class="space-icon">
+              <!-- אייקון: גלריה -->
+              <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+            </div>
+            <h3>הפרויקטים שלנו</h3>
+            <p>הכירו את הפרויקטים והרעיונות של חברי הקורס, וקבלו השראה מכיוונים חדשים.</p>
+            <button class="card-link" data-soon="הפרויקטים שלנו">לגלריה ←</button>
+          </article>
+
+          <article class="space-card">
+            <div class="space-icon">
+              <!-- אייקון: בועות שיחה -->
+              <svg viewBox="0 0 24 24"><path d="M4 5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M17 9h3a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2v3l-4-3h-3"/></svg>
+            </div>
+            <h3>משתפים ומתייעצים</h3>
+            <p>מרחב בטוח לשאול, להתלבט ולתת משוב עמיתים שעוזר לרעיונות לצמוח.</p>
+            <button class="card-link" data-soon="משתפים ומתייעצים">למרחב המשוב ←</button>
+          </article>
+
+        </div>
       </div>
     </section>
 
