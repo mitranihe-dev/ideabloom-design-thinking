@@ -21,6 +21,12 @@ const sideBox = document.getElementById('ed-side');
 
 let mode = 'edit';          // 'edit' = עריכה · 'preview' = תצוגה מקדימה
 let previewArtifact = null; // התוצר הזמני של התצוגה המקדימה (לא נשמר בשום מקום)
+let previewPoster = false;  // בתבנית פוסטר: התצוגה המקדימה במצב הצגה (סבב 7ג)
+
+// תצוגה קומפקטית (סבב 7ב): הרכיבים סגורים כברירת מחדל.
+// אלה רק מצבי תצוגה בזמן העריכה. הם לא נשמרים בתבנית ולא משפיעים על הסטודנטים.
+const openComps = new Set();  // מזהי הרכיבים שפתוחים לעריכה
+let movingComp = null;        // הרכיב שחלונית "העברה ל…" שלו פתוחה
 
 const STATUS_LABELS = {
   planned: 'בתכנון',
@@ -136,7 +142,7 @@ function renderBar() {
       ${latest
         ? changed
           ? `הסטודנטים רואים עכשיו את גרסה ${latest.version}. השינויים שלך נשמרים כטיוטה, ויגיעו אליהם רק אחרי הפרסום.`
-          : `הסטודנטים רואים את גרסה ${latest.version}. כל שינוי שתעשי יישמר כטיוטה עד שתפרסמי.`
+          : `הסטודנטים רואים את גרסה ${latest.version}. כל שינוי יישמר כטיוטה עד הפרסום.`
         : record.origin.type === 'built-in'
           ? 'התבנית עוד לא פורסמה. הסטודנטים רואים אותה עם הכפתור "בקרוב". השינויים נשמרים כטיוטה.'
           : 'התבנית עוד לא פורסמה, והסטודנטים לא רואים אותה. השינויים נשמרים כטיוטה.'}
@@ -186,7 +192,7 @@ function publish() {
     library = Library.load();
     record = Library.find(library, templateId);
   } else {
-    showToast(`✓ גרסה ${entry.version} פורסמה${record.hidden ? '. שימי לב: התבנית מוסתרת, ולכן הסטודנטים עוד לא רואים אותה.' : ' וזמינה לסטודנטים'}`);
+    showToast(`✓ גרסה ${entry.version} פורסמה${record.hidden ? '. שימו לב: התבנית מוסתרת, ולכן הסטודנטים עוד לא רואים אותה.' : ' וזמינה לסטודנטים'}`);
   }
   renderAll();
 }
@@ -250,7 +256,13 @@ function renderEdit() {
         הרכיבים מסודרים בשורות. לכל שורה בוחרים פריסה: רכיב אחד ברוחב מלא, או שני רכיבים זה לצד זה.
         בטלפון כל הרכיבים יופיעו זה מתחת לזה, לפי המספרים.
       </p>
-      ${comps.length ? rowsHtml() : '<p class="tc-empty">עוד אין רכיבים. בחרי רכיב להוספה:</p>'}
+      ${comps.length ? `
+        <div class="ed-expand-all">
+          <span>${comps.length} רכיבים. לוחצים על רכיב כדי לפתוח אותו לעריכה.</span>
+          <button class="ed-text-btn" data-act="comps-open-all">פתיחת הכל</button>
+          <button class="ed-text-btn" data-act="comps-close-all">סגירת הכל</button>
+        </div>
+        ${rowsHtml()}` : '<p class="tc-empty">עוד אין רכיבים. בוחרים רכיב להוספה:</p>'}
       <div class="ed-add">
         <span class="ed-label">הוספת רכיב בשורה חדשה</span>
         <div class="ed-add-grid">${ComponentEditors.addMenuHtml()}</div>
@@ -291,7 +303,12 @@ function rowsHtml() {
               <div class="ed-slot">
                 ${split ? `<span class="ed-slot-name">${LAYOUTS[row.layout].names[s]}</span>` : ''}
                 ${id
-                  ? ComponentEditors.cardHtml(byId[id], { num: order.indexOf(id) + 1, canUp: p > 0, canDown: p < slots.length - 1 })
+                  ? ComponentEditors.cardHtml(byId[id], {
+                      num: order.indexOf(id) + 1, canUp: p > 0, canDown: p < slots.length - 1,
+                      open: openComps.has(id),
+                      canMove: moveTargets(rowsList, id).length > 0,
+                      moveHtml: movingComp === id ? moveHtml(rowsList, id) : '',
+                    })
                   : ComponentEditors.emptySlotHtml(`${r}:${s}`, LAYOUTS[row.layout].names[s])}
               </div>`;
           }).join('')}
@@ -319,6 +336,81 @@ function newRow(layout, components) {
   return { id: Store.newId('row'), layout, components };
 }
 
+// ---------- "העברה ל…" (סבב 7ב) ----------
+// היעדים: תחילת התבנית, כל מקום בכל שורה, שורה חדשה מתחת לכל שורה, וסוף התבנית.
+// העברה למקום תפוס לא מוחקת ולא דורסת: שני הרכיבים מחליפים מקומות.
+
+function compLabel(id) {
+  const c = findComp(id);
+  const text = (c && (c.title || COMPONENT_TYPES[c.type].label)) || '';
+  return text.length > 32 ? `${text.slice(0, 30)}…` : text;
+}
+
+// רשימת היעדים לרכיב. value: 'start' · 'end' · 'slot:r:s' · 'after:r'
+function moveTargets(rowsList, compId) {
+  const from = locate(rowsList, compId);
+  const last = rowsList.length - 1;
+  // רכיב שלבד בשורה ברוחב מלא: העברה לשורה חדשה צמודה אליו לא משנה כלום, ולכן לא מוצעת
+  const alone = rowsList[from.r].layout === 'full';
+  const groups = [];
+
+  if (!(alone && from.r === 0)) groups.push({ options: [{ value: 'start', label: 'תחילת התבנית (שורה חדשה למעלה)' }] });
+
+  rowsList.forEach((row, r) => {
+    const options = [];
+    row.components.forEach((id, s) => {
+      if (r === from.r && s === from.s) return;
+      const place = LAYOUTS[row.layout].slots === 2 ? ` · ${LAYOUTS[row.layout].names[s]}` : '';
+      options.push(id
+        ? { value: `slot:${r}:${s}`, label: `במקום "${compLabel(id)}"${place} (יחליפו מקומות)` }
+        : { value: `slot:${r}:${s}`, label: `המקום הפנוי${place}` });
+    });
+    if (r < last && !(alone && (r === from.r || r === from.r - 1))) {
+      options.push({ value: `after:${r}`, label: `שורה חדשה מתחת לשורה ${r + 1}` });
+    }
+    if (options.length) groups.push({ label: `שורה ${r + 1}`, options });
+  });
+
+  if (!(alone && from.r === last)) groups.push({ options: [{ value: 'end', label: 'סוף התבנית (שורה חדשה למטה)' }] });
+  return groups;
+}
+
+function moveHtml(rowsList, compId) {
+  const option = (o) => `<option value="${o.value}">${UI.escape(o.label)}</option>`;
+  return `
+    <div class="ed-move" role="group" aria-label="העברת הרכיב">
+      <label>לאן להעביר את "${UI.escape(compLabel(compId))}"?
+        <select data-move-dest="${compId}">
+          ${moveTargets(rowsList, compId).map((g) => g.label
+            ? `<optgroup label="${UI.escape(g.label)}">${g.options.map(option).join('')}</optgroup>`
+            : g.options.map(option).join('')).join('')}
+        </select>
+      </label>
+      <div class="ed-move-actions">
+        <button class="btn btn-template btn-compact" data-act="comp-move-go" data-comp="${compId}">העברה</button>
+        <button class="ed-text-btn" data-act="comp-move-cancel">ביטול</button>
+      </div>
+      <p class="ed-move-note">העברה למקום תפוס לא מוחקת רכיב: שני הרכיבים מחליפים מקומות.</p>
+    </div>`;
+}
+
+// מבצע את ההעברה בשורות. מחזיר את מזהה הרכיב שהוחלף איתו (אם היה כזה)
+function moveComp(rowsList, compId, dest) {
+  const from = locate(rowsList, compId);
+  if (dest.startsWith('slot:')) {
+    const [r, s] = dest.split(':').slice(1).map(Number);
+    const other = rowsList[r].components[s];
+    rowsList[r].components[s] = compId;
+    rowsList[from.r].components[from.s] = other || null;
+    return other || null;
+  }
+  // שורה חדשה: המקום הקודם מתפנה (שורה שנשארה ריקה נמחקת ב-commitRows)
+  rowsList[from.r].components[from.s] = null;
+  const at = dest === 'start' ? 0 : dest === 'end' ? rowsList.length : Number(dest.split(':')[1]) + 1;
+  rowsList.splice(at, 0, newRow('full', [compId]));
+  return null;
+}
+
 // הוספת רכיב במקום פנוי בשורה: לחיצה על אחד מסוגי הרכיבים שבמקום הפנוי
 mainBox.addEventListener('click', (event) => {
   const button = event.target.closest('[data-add-slot]');
@@ -328,6 +420,7 @@ mainBox.addEventListener('click', (event) => {
   const comp = ComponentEditors.create(button.dataset.type);
   rowsList[r].components[s] = comp.id;
   commitRows(rowsList, [comp]);
+  openComps.add(comp.id);
   rerender(`[data-comp="${comp.id}"][data-prop="title"]`);
   highlight(comp.id);
 });
@@ -355,10 +448,15 @@ mainBox.addEventListener('input', (event) => {
     else list[idx][el.dataset.prop] = el.value;
   } else if (el.dataset.axis) {
     findComp(el.dataset.comp).axes[el.dataset.axis] = el.value;
-  } else if (el.dataset.flag || el.dataset.coltitles) {
+  } else if (el.dataset.flag || el.dataset.coltitles || el.dataset.notecolor !== undefined || el.dataset.rowtall !== undefined) {
     return;   // תיבות סימון ובחירות מטופלות באירוע change
   } else if (el.dataset.comp && el.dataset.prop) {
     findComp(el.dataset.comp)[el.dataset.prop] = el.value;
+    if (el.dataset.prop === 'title') {
+      // הכותרת בשורה העליונה של הכרטיס מתעדכנת תוך כדי הקלדה
+      const head = document.querySelector(`#edc-${el.dataset.comp} .ed-comp-title`);
+      if (head) head.innerHTML = el.value ? UI.escape(el.value) : '<em>(בלי כותרת)</em>';
+    }
   } else {
     return;
   }
@@ -385,6 +483,25 @@ mainBox.addEventListener('change', (event) => {
   rerender(`[data-comp="${comp.id}"][data-flag="${el.dataset.flag}"], [data-comp="${comp.id}"][data-coltitles="${el.dataset.coltitles}"]`);
 });
 
+// צבע הפתקים בלוח פתקים, ושורה גבוהה בטבלה.
+// ערך ברירת המחדל (צהוב, שורה רגילה) לא נשמר בכלל, כדי שתבניות קיימות לא יסומנו כ"יש שינויים".
+mainBox.addEventListener('change', (event) => {
+  const el = event.target;
+  if (!el.dataset.comp) return;
+  if (el.dataset.notecolor !== undefined) {
+    const comp = findComp(el.dataset.comp);
+    if (el.dataset.notecolor) comp.noteColor = el.dataset.notecolor;
+    else delete comp.noteColor;
+  } else if (el.dataset.rowtall !== undefined) {
+    const row = findComp(el.dataset.comp).rows[Number(el.dataset.rowtall)];
+    if (el.checked) row.tall = true;
+    else delete row.tall;
+  } else {
+    return;
+  }
+  scheduleSave();
+});
+
 // שינוי שלב: נכנס לתוקף מיד
 mainBox.addEventListener('change', (event) => {
   const select = event.target.closest('[data-stage]');
@@ -402,14 +519,28 @@ function moveInList(list, index, direction) {
   return true;
 }
 
-// בונה את הטופס מחדש ומחזיר את הפוקוס לאלמנט המתאים
-function rerender(focusSelector) {
+// בונה את הטופס מחדש ומחזיר את הפוקוס לאלמנט המתאים.
+// save = false: שינוי בתצוגה בלבד (למשל פתיחת "העברה ל…"), בלי שמירה.
+function rerender(focusSelector, save = true) {
   renderEdit();
-  scheduleSave();
+  if (save) scheduleSave();
   if (focusSelector) {
     const el = mainBox.querySelector(focusSelector);
     if (el) { el.focus(); el.scrollIntoView({ block: 'nearest' }); }
   }
+}
+
+// פתיחה וסגירה של רכיב בלי לבנות את הטופס מחדש (כך לא מאבדים מיקום ופוקוס)
+function setOpen(compId, open) {
+  if (open) openComps.add(compId); else openComps.delete(compId);
+  const card = document.getElementById(`edc-${compId}`);
+  if (!card) return;
+  card.classList.toggle('is-open', open);
+  card.querySelector('.ed-comp-body').hidden = !open;
+  const toggle = card.querySelector('[data-act="comp-toggle"]');
+  toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  toggle.title = open ? 'סגירת הרכיב' : 'פתיחת הרכיב לעריכה';
+  toggle.querySelector('.ed-comp-chevron').textContent = open ? '▴' : '▾';
 }
 
 mainBox.addEventListener('click', (event) => {
@@ -481,7 +612,7 @@ mainBox.addEventListener('click', (event) => {
     rerender(`[data-act="row-layout"][data-row="${r}"][data-layout="${layout}"]`);
     const empty = row.components.indexOf(null);
     if (empty !== -1) {
-      showToast(`השורה מחולקת עכשיו לשני חלקים (${LAYOUTS[layout].label}). בחרי רכיב למקום הפנוי: ${LAYOUTS[layout].names[empty]}.`);
+      showToast(`השורה מחולקת עכשיו לשני חלקים (${LAYOUTS[layout].label}). אפשר לבחור רכיב למקום הפנוי: ${LAYOUTS[layout].names[empty]}.`);
       const slot = mainBox.querySelector(`[data-add-slot="${r}:${empty}"]`);
       if (slot) slot.closest('.ed-slot-empty').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
@@ -504,6 +635,42 @@ mainBox.addEventListener('click', (event) => {
   const compId = button.dataset.comp;
   const rowsList = Layout.rowsOf(d);
 
+  // פתיחה וסגירה (רכיב בודד, או כל הרכיבים)
+  if (act === 'comp-toggle') { setOpen(compId, !openComps.has(compId)); return; }
+  if (act === 'comps-open-all' || act === 'comps-close-all') {
+    d.components.forEach((c) => setOpen(c.id, act === 'comps-open-all'));
+    return;
+  }
+
+  // "העברה ל…": פתיחת החלונית, ביטול, וביצוע
+  if (act === 'comp-move-open') {
+    movingComp = movingComp === compId ? null : compId;
+    rerender(movingComp ? `[data-move-dest="${compId}"]` : `[data-act="comp-move-open"][data-comp="${compId}"]`, false);
+    return;
+  }
+  if (act === 'comp-move-cancel') {
+    const id = movingComp;
+    movingComp = null;
+    rerender(`[data-act="comp-move-open"][data-comp="${id}"]`, false);
+    return;
+  }
+  if (act === 'comp-move-go') {
+    const dest = mainBox.querySelector(`[data-move-dest="${compId}"]`).value;
+    const other = moveComp(rowsList, compId, dest);
+    movingComp = null;
+    commitRows(rowsList);
+    rerender(`[data-act="comp-toggle"][data-comp="${compId}"]`);
+    const card = document.getElementById(`edc-${compId}`);
+    if (card) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    highlight(compId);
+    if (other) highlight(other);
+    const where = Layout.rowsOf(draft()).findIndex((row) => row.components.includes(compId)) + 1;
+    showToast(other
+      ? `"${compLabel(compId)}" ו-"${compLabel(other)}" החליפו מקומות`
+      : `"${compLabel(compId)}" עבר לשורה ${where}`);
+    return;
+  }
+
   // ↑ ↓: הרכיב עובר למקום הקודם או הבא בסדר הקריאה (גם למקום פנוי, וגם בין שורות)
   if (act === 'comp-up' || act === 'comp-down') {
     const slots = slotsOf(rowsList);
@@ -523,6 +690,7 @@ mainBox.addEventListener('click', (event) => {
     const { r } = locate(rowsList, compId);
     rowsList.splice(r + 1, 0, newRow('full', [copy.id]));
     commitRows(rowsList, [copy]);
+    openComps.add(copy.id);
     rerender(`[data-comp="${copy.id}"][data-prop="title"]`);
     highlight(copy.id);
   }
@@ -533,6 +701,8 @@ mainBox.addEventListener('click', (event) => {
     const { r, s } = locate(rowsList, compId);
     rowsList[r].components[s] = null;
     commitRows(rowsList);
+    openComps.delete(compId);
+    if (movingComp === compId) movingComp = null;
     rerender();
     showToast(`הרכיב "${label}" הוסר מהטיוטה`);
   }
@@ -540,6 +710,7 @@ mainBox.addEventListener('click', (event) => {
     const comp = ComponentEditors.create(button.dataset.type);
     rowsList.push(newRow('full', [comp.id]));
     commitRows(rowsList, [comp]);
+    openComps.add(comp.id);
     rerender(`[data-comp="${comp.id}"][data-prop="title"]`);
     highlight(comp.id);
   }
@@ -547,7 +718,7 @@ mainBox.addEventListener('click', (event) => {
 
 // הדגשה קצרה של רכיב שנוסף או הוזז
 function highlight(compId) {
-  const card = document.getElementById(`ed-${compId}`);
+  const card = document.getElementById(`edc-${compId}`);
   if (card) card.classList.add('just-moved');
 }
 
@@ -574,7 +745,12 @@ function renderPreview() {
           <p>${UI.escape(template.description)}</p>
         </div>
       </div>
-      ${template.guidance ? `
+      ${PosterView.supports(template) ? `
+        <div class="poster-modes" role="group" aria-label="תצוגת הפוסטר">
+          <button data-pv-poster="work" aria-pressed="${!previewPoster}">✏️ מצב עבודה</button>
+          <button data-pv-poster="present" aria-pressed="${previewPoster}">🖼 מצב הצגה</button>
+        </div>` : ''}
+      ${template.guidance && !(previewPoster && PosterView.supports(template)) ? `
         <button class="guidance-toggle" id="pv-guidance-toggle" aria-expanded="false" aria-controls="pv-guidance">
           💡 הנחיות ושאלות מנחות
         </button>
@@ -594,11 +770,25 @@ function renderPreview() {
     });
   }
 
-  TemplateRenderer.mount(document.getElementById('pv-body'), previewArtifact, {
-    canEdit: true,
-    userId: state.session.userId,
-    onChange: () => {},     // בתצוגה המקדימה לא שומרים
+  mainBox.querySelectorAll('[data-pv-poster]').forEach((button) => {
+    button.addEventListener('click', () => {
+      previewPoster = button.dataset.pvPoster === 'present';
+      renderPreview();
+      mainBox.querySelector(`[data-pv-poster="${button.dataset.pvPoster}"]`).focus();
+    });
   });
+
+  if (previewPoster && PosterView.supports(template)) {
+    // מצב הצגה: אותו תוכן שכתבו בהתנסות, עם שם הפרויקט והצוות של פרויקט ההדגמה
+    PosterView.mount(document.getElementById('pv-body'), template, previewArtifact.content,
+      PosterView.infoFor(state, Store.getMyProject(state)));
+  } else {
+    TemplateRenderer.mount(document.getElementById('pv-body'), previewArtifact, {
+      canEdit: true,
+      userId: state.session.userId,
+      onChange: () => {},     // בתצוגה המקדימה לא שומרים
+    });
+  }
 
   mainBox.querySelector('[data-act="preview-clear"]').addEventListener('click', () => {
     previewArtifact = null;
@@ -635,7 +825,7 @@ function renderSide() {
       <h2>איך זה עובד?</h2>
       <ol>
         <li><strong>עורכים.</strong> כל שינוי נשמר אוטומטית כטיוטה.</li>
-        <li><strong>בודקים בתצוגה מקדימה,</strong> ומתנסים כמו סטודנט.</li>
+        <li><strong>בודקים בתצוגה מקדימה,</strong> ומתנסים כמו הסטודנטים.</li>
         <li><strong>מפרסמים גרסה.</strong> סטודנטים שייצרו עותק חדש יקבלו אותה.</li>
       </ol>
       <p>עותקים שכבר נוצרו ממשיכים לעבוד בגרסה שבה נוצרו, עם כל התוכן והמשובים.</p>

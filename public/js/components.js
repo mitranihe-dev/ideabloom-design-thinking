@@ -27,6 +27,7 @@ function componentHeadHtml(def) {
 // opts.pain        אפשר לסמן את הפתק כנקודת כאב או חסם
 // opts.moveTargets אזורים שאפשר להעביר אליהם את הפתק (מטריצה עם movable)
 // opts.placeholder טקסט עזר בפתק ריק
+// opts.color       צבע הפתקים: 'pink' = ורוד. בלי ערך = צהוב (ברירת המחדל)
 function noteHtml(compId, areaId, note, ctx, opts) {
   const ids = `data-comp="${compId}" ${areaId ? `data-area="${areaId}"` : ''} data-note="${note.id}"`;
   const canMove = ctx.canEdit && opts.moveTargets && opts.moveTargets.length;
@@ -63,7 +64,7 @@ function noteHtml(compId, areaId, note, ctx, opts) {
 function notesBoardHtml(compId, areaId, notes, ctx, opts = {}) {
   const area = areaId ? `data-area="${areaId}"` : '';
   return `
-    <ul class="tc-notes">
+    <ul class="tc-notes ${opts.color === 'pink' ? 'tc-notes--pink' : ''}">
       ${notes.map((note) => noteHtml(compId, areaId, note, ctx, opts)).join('')}
     </ul>
     ${ctx.canEdit ? `<button class="tc-add-note" data-role="add-note" data-comp="${compId}" ${area}>+ פתק</button>` : ''}
@@ -85,12 +86,13 @@ const Components = {
   },
 
   // ---------- לוח פתקים ----------
+  // def.noteColor  'pink' = פתקים ורודים (למשל How בשלוש שאלות הזהב). בלי ערך = צהובים.
   notes: {
     empty: () => ({ notes: [] }),
     render(def, data, ctx) {
       return `
         ${componentHeadHtml(def)}
-        <div class="tc-board">${notesBoardHtml(def.id, null, data.notes, ctx, { placeholder: def.notePlaceholder })}</div>`;
+        <div class="tc-board">${notesBoardHtml(def.id, null, data.notes, ctx, { placeholder: def.notePlaceholder, color: def.noteColor })}</div>`;
     },
   },
 
@@ -173,8 +175,9 @@ const Components = {
   // ---------- טבלת עבודה: עמודות ושורות, עם פתקים בכל תא ----------
   // def.columns     [{ id, title, placeholder }]
   // def.columnTitles 'students' (ברירת מחדל) = הסטודנטים כותבים את כותרות העמודות
-  //                  'fixed' = הכותרות קבועות, כפי שהוגדרו בתבנית
-  // def.rows        [{ id, title, subtitle }]
+  //                  'fixed' = הכותרות קבועות, כפי שהוגדרו בתבנית (בלי עיגול מספר, כי הכותרת עצמה מזהה את העמודה)
+  // def.rows        [{ id, title, subtitle, tall }]
+  //                  tall: true = שורה גבוהה ומרווחת (למשל Does במסע הלקוח)
   // def.painPoints  אפשר לסמן פתקים כנקודות כאב
   // התוכן: columns = הכותרות שהסטודנטים כתבו, cells = הפתקים בכל תא
   table: {
@@ -184,7 +187,7 @@ const Components = {
 
       // הסדר בקוד הוא עמודה אחרי עמודה, כדי שבטלפון כל שלב יוצג ככרטיס אחד
       const rowLabels = def.rows.map((row) => `
-        <div class="tt-row-label">
+        <div class="tt-row-label ${row.tall ? 'is-tall' : ''}">
           <strong>${UI.escape(row.title)}</strong>
           ${row.subtitle ? `<small>${UI.escape(row.subtitle)}</small>` : ''}
         </div>`).join('');
@@ -194,7 +197,7 @@ const Components = {
         const title = data.columns[col.id] !== undefined ? data.columns[col.id] : (col.title || '');
         return `
           <div class="tt-col-head">
-            <span class="tt-col-num">${index + 1}</span>
+            ${fixed ? '' : `<span class="tt-col-num">${index + 1}</span>`}
             ${fixed
               ? `<span class="tt-col-title">${UI.escape(col.title || `עמודה ${index + 1}`)}</span>`
               : `<input data-role="col-title" data-comp="${def.id}" data-col="${col.id}"
@@ -205,7 +208,7 @@ const Components = {
             const cellId = `${col.id}__${row.id}`;
             const notes = (data.cells[cellId] || { notes: [] }).notes;
             return `
-              <div class="tt-cell">
+              <div class="tt-cell ${row.tall ? 'is-tall' : ''}">
                 <span class="tt-cell-label">${UI.escape(row.title)}${row.subtitle ? ` · ${UI.escape(row.subtitle)}` : ''}</span>
                 ${notesBoardHtml(def.id, cellId, notes, ctx, opts)}
               </div>`;

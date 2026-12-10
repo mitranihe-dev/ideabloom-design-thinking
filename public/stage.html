@@ -17,8 +17,9 @@
   <!-- העיצוב המשותף של מסך הבית, ועיצוב המסכים החדשים -->
   <!-- ?v=… = מספר הגרסה של הקבצים. כשמשנים קובץ CSS או JS, מעלים את המספר בכל ארבעת המסכים
        (project, stage, admin, template-editor), כדי שהדפדפן יטען את הגרסה החדשה ולא עותק ישן שנשמר אצלו -->
-  <link rel="stylesheet" href="styles.css?v=3.5.1">
-  <link rel="stylesheet" href="workspace.css?v=3.5.1">
+  <link rel="stylesheet" href="styles.css?v=4.9.5">
+  <link rel="stylesheet" href="workspace.css?v=4.9.5">
+  <link rel="stylesheet" href="poster.css?v=4.9.5">
 </head>
 <body class="app-page">
 
@@ -63,11 +64,11 @@
     <div class="container demo-inner">
       <p><strong>גרסת הדגמה.</strong> מה שתכתבו נשמר רק בדפדפן הזה, ועוד אין עבודה משותפת אמיתית בין משתמשים.</p>
       <div class="demo-tools">
-        <!-- מתג "צפייה בתור": בעלת הפרויקט או עמית (נבנה ב-js/ui-helpers.js) -->
+        <!-- מתג "צפייה בתור": צוות הפרויקט או סטודנט/ית עמית/ה (נבנה ב-js/ui-helpers.js) -->
         <div class="view-switch" id="view-switch" role="group" aria-label="צפייה בתור"></div>
         <button class="demo-reset" id="reset-demo">איפוס ההדגמה</button>
-        <!-- ממשק המנחה: ספריית הכלים והתבניות -->
-        <a class="demo-reset" href="admin.html">ספריית הכלים (מנחה)</a>
+        <!-- ממשק ניהול הקורס: ספריית הכלים והתבניות -->
+        <a class="demo-reset" href="admin.html">ספריית הכלים (ניהול הקורס)</a>
       </div>
     </div>
   </div>
@@ -107,18 +108,19 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- הסדר חשוב: קודם הכלים והנתונים, ובסוף הקוד שמפעיל את המסך -->
-  <script src="script.js?v=3.5.1"></script>
-  <script src="data/stages.js?v=3.5.1"></script>
-  <script src="data/templates.js?v=3.5.1"></script>
-  <script src="data/demo-project.js?v=3.5.1"></script>
-  <script src="data/feedback-guide.js?v=3.5.1"></script>
-  <script src="js/storage.js?v=3.5.1"></script>
-  <script src="js/ui-helpers.js?v=3.5.1"></script>
-  <script src="js/template-layout.js?v=3.5.1"></script>
-  <script src="js/template-library.js?v=3.5.1"></script>
-  <script src="js/feedback.js?v=3.5.1"></script>
-  <script src="js/components.js?v=3.5.1"></script>
-  <script src="js/template-renderer.js?v=3.5.1"></script>
-  <script src="js/stage-page.js?v=3.5.1"></script>
+  <script src="script.js?v=4.9.5"></script>
+  <script src="data/stages.js?v=4.9.5"></script>
+  <script src="data/templates.js?v=4.9.5"></script>
+  <script src="data/demo-project.js?v=4.9.5"></script>
+  <script src="data/feedback-guide.js?v=4.9.5"></script>
+  <script src="js/storage.js?v=4.9.5"></script>
+  <script src="js/ui-helpers.js?v=4.9.5"></script>
+  <script src="js/template-layout.js?v=4.9.5"></script>
+  <script src="js/template-library.js?v=4.9.5"></script>
+  <script src="js/feedback.js?v=4.9.5"></script>
+  <script src="js/components.js?v=4.9.5"></script>
+  <script src="js/template-renderer.js?v=4.9.5"></script>
+  <script src="js/poster-view.js?v=4.9.5"></script>
+  <script src="js/stage-page.js?v=4.9.5"></script>
 </body>
 </html>

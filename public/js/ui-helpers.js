@@ -35,8 +35,8 @@ const UI = {
 
     box.innerHTML = `
       <span>צפייה בתור:</span>
-      <button data-view="owner" aria-pressed="${mode === 'owner'}">בעלת הפרויקט (${UI.escape(owner.name)})</button>
-      <button data-view="peer" aria-pressed="${mode === 'peer'}">עמית (${UI.escape(peer.name)})</button>
+      <button data-view="owner" aria-pressed="${mode === 'owner'}">צוות הפרויקט (${UI.escape(owner.name)})</button>
+      <button data-view="peer" aria-pressed="${mode === 'peer'}">סטודנט/ית עמית/ה (${UI.escape(peer.name)})</button>
     `;
     box.addEventListener('click', (event) => {
       const button = event.target.closest('[data-view]');

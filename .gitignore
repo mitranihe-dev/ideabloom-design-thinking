@@ -153,3 +153,9 @@ vite.config.ts.timestamp-*
 
 # Claude Code local settings
 .claude/
+
+# קבצים מקומיים שלא עולים לריפוזיטורי הציבורי
+# מסמך האפיון הפדגוגי: נשאר מקומי בשלב זה
+IDEABLOOM_PEDAGOGICAL_SPEC.md
+# קובץ ההפעלה האישי (כולל נתיב מקומי במחשב)
+*.command

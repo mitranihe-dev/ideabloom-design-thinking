@@ -1,0 +1,219 @@
+/* =========================================================
+   תצוגת הצגה של פוסטר (סבב 7ג). הקוד ב-js/poster-view.js
+   קהל היעד במרכז, וחמשת המרכיבים סביבו, כמו בפוסטר המקורי של הקורס.
+   הטקסט לא מוקטן לפי הכמות ולא נחתך: פוסטר עם הרבה טקסט נעשה ארוך יותר.
+   ========================================================= */
+
+/* ---------- מעבר בין מצב עבודה למצב הצגה ---------- */
+.poster-modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 4px 0 14px;
+  border-radius: 999px;
+  background: var(--teal-light);
+}
+.poster-modes button {
+  border: 0;
+  border-radius: 999px;
+  padding: 7px 16px;
+  background: none;
+  font: inherit;
+  font-weight: 500;
+  color: var(--teal-dark);
+  cursor: pointer;
+}
+.poster-modes button[aria-pressed="true"] { background: var(--teal-dark); color: var(--white); }
+.poster-modes button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+
+/* ---------- הבמה: סרגל כלים, הפוסטר וההגדלה ---------- */
+.poster-stage { position: relative; }
+.poster-stage:fullscreen {
+  overflow-y: auto;
+  padding: 12px clamp(16px, 3vw, 48px);
+  background: var(--cream);
+}
+.poster-stage:fullscreen .poster-tools { margin-bottom: 8px; }
+.poster-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-bottom: 14px; }
+
+.poster {
+  /* גודל הטקסט תלוי ברוחב המסך בלבד, ולעולם לא קטן מ-15 פיקסלים */
+  --poster-font: clamp(15px, 0.55vw + 8.5px, 20px);
+  font-size: var(--poster-font);
+  line-height: 1.55;
+  padding: clamp(16px, 2vw, 36px);
+  border-radius: var(--radius);
+  background: var(--mint);
+  border: 1px solid var(--teal-light);
+  color: var(--text);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.poster-head { text-align: center; margin-bottom: clamp(12px, 1.4vw, 22px); }
+.poster-title {
+  margin: 0;
+  font-size: calc(var(--poster-font) * 1.9);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--teal-dark);
+}
+.poster-team { margin: 6px 0 0; font-size: calc(var(--poster-font) * 1.05); color: var(--text-muted); }
+.poster-team::after {
+  content: "";
+  display: block;
+  width: 56px;
+  height: 4px;
+  margin: 10px auto 0;
+  border-radius: 4px;
+  background: var(--yellow);
+}
+
+/* ---------- המפה: המרכז והרכיבים סביבו ---------- */
+.poster-map {
+  display: grid;
+  /* הצדדים רחבים יותר, והעיגול בשתי העמודות האמצעיות */
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 1.3fr);
+  grid-template-areas: var(--poster-areas);
+  gap: clamp(10px, 1.1vw, 20px) clamp(14px, 1.6vw, 26px);
+  align-items: center;
+}
+/* בלי מרכז (אם הוסר מהתבנית): הרכיבים זה לצד זה */
+.poster-map.no-center { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); align-items: stretch; }
+
+.poster-center { display: flex; justify-content: center; }
+.poster-circle {
+  /* עיגול שגדל אם הטקסט ארוך (ואז נעשה אליפסה), כדי לא לחתוך תוכן */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: clamp(250px, 24vw, 400px);
+  min-height: clamp(250px, 24vw, 400px);
+  padding: 9% 10%;
+  border-radius: 50%;
+  border: 6px solid var(--yellow);
+  background: var(--teal-dark);
+  color: var(--white);
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.poster-circle h3 {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: calc(var(--poster-font) * 1.3);
+  color: var(--white);
+}
+.poster-circle .poster-text ul { text-align: start; }
+.poster-circle .poster-empty { color: var(--teal-light); }
+
+.poster-card {
+  align-self: center;
+  padding: clamp(12px, 1.2vw, 20px) clamp(14px, 1.4vw, 22px);
+  border-radius: var(--radius);
+  background: var(--white);
+  border: 1px solid var(--teal-light);
+  border-top: 4px solid var(--teal);
+  box-shadow: var(--shadow);
+}
+.poster-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: calc(var(--poster-font) * 1.12);
+  color: var(--teal-dark);
+}
+.poster-icon { font-size: 1.1em; line-height: 1; }
+
+.poster-text p { margin: 0; }
+.poster-text ul { margin: 0; padding-inline-start: 1.2em; }
+.poster-text li + li { margin-top: 2px; }
+.poster-text .poster-plain { list-style: none; padding: 0; }
+.poster-sub + .poster-sub { margin-top: 6px; }
+.poster-empty { margin: 0; color: var(--text-muted); font-style: italic; }
+
+/* ---------- רכיבים נוספים (שנוספו בעורך) ---------- */
+.poster-more {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: clamp(14px, 1.6vw, 26px);
+  margin-top: clamp(14px, 1.6vw, 26px);
+}
+.poster-more .poster-card { border-top-color: var(--yellow); }
+
+/* התמונות מופיעות בפוסטר רק בהדפסה. על המסך הן נפתחות בכפתור */
+.poster-print-images { display: none; }
+
+/* ---------- המחשה חזותית בהגדלה ---------- */
+.poster-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(11, 79, 85, 0.88);
+}
+.poster-zoom[hidden] { display: none; }
+.poster-zoom figure { margin: 0; text-align: center; }
+.poster-zoom img {
+  max-width: min(92vw, 1400px);
+  max-height: 82vh;
+  border-radius: 12px;
+  background: var(--white);
+}
+.poster-zoom figcaption { margin-top: 10px; color: var(--white); font-size: 1.1rem; }
+.poster-zoom-close {
+  position: absolute;
+  top: 16px;
+  inset-inline-end: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--white);
+  color: var(--teal-dark);
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+/* ---------- טאבלט וטלפון: טור אחד, קהל היעד ראשון ---------- */
+@media (max-width: 900px) {
+  .poster-map { display: flex; flex-direction: column; align-items: stretch; }
+  .poster-center { order: -1; }
+  .poster-map .poster-card { align-self: stretch; }
+  .poster-circle { width: min(320px, 100%); min-height: 0; aspect-ratio: auto; padding: 28px 24px; border-radius: 28px; }
+}
+@media (max-width: 700px) {
+  .poster { padding: 16px 12px; }
+  .poster-tools { justify-content: stretch; }
+  .poster-tools .btn { flex: 1 1 auto; }
+  .poster-circle { width: 100%; }
+}
+
+/* ---------- הדפסה ושמירה כ-PDF (דרך הדפדפן) ----------
+   לפני ההדפסה נוצר עותק של הפוסטר בתחתית הדף (poster-print-root),
+   ובהדפסה מוצג רק הוא. על המסך העותק מוסתר. */
+.poster-print-root { display: none; }
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  body.is-printing-poster > *:not(.poster-print-root) { display: none !important; }
+  body.is-printing-poster { background: var(--white); }
+  .poster-print-root { display: block; }
+  .poster-print-root .poster {
+    --poster-font: 11.5pt;
+    border: 0;
+    padding: 0;
+    background: var(--white);
+  }
+  .poster-print-root .poster-card,
+  .poster-print-root .poster-circle { box-shadow: none; break-inside: avoid; }
+  .poster-print-root .poster-circle { width: 64mm; min-height: 64mm; }
+  .poster-print-root .poster-print-images { display: flex; flex-wrap: wrap; gap: 8mm; break-before: page; }
+  .poster-print-images figure { margin: 0; flex: 1 1 45%; }
+  .poster-print-images img { max-width: 100%; max-height: 150mm; border-radius: 8px; }
+  .poster-print-images figcaption { font-size: 10pt; color: var(--text-muted); }
+}

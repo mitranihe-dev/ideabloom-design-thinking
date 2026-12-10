@@ -89,7 +89,8 @@ function artifactUrl(artifact) {
   return `stage.html?stage=${artifact.stage}&artifact=${artifact.id}`;
 }
 
-// שורה אחת ברשימת התבניות. template = התבנית, artifact = העותק שלנו (אם נוצר).
+// שורה אחת ברשימת התבניות. template = התבנית, artifact = העותק של הפרויקט (אם נוצר).
+// צוות הפרויקט רואה "העותק שלנו", וסטודנטים עמיתים רואים "העותק של הפרויקט".
 function toolItemHtml(template, artifact, canEdit) {
   let status = '';
   let action;
@@ -97,11 +98,11 @@ function toolItemHtml(template, artifact, canEdit) {
   if (artifact) {
     // אם התבנית הועברה לשלב אחר, העותק נשאר בשלב שבו נוצר, ומציינים איפה הוא
     const where = artifact.stage !== stage.id ? ` · נמצא בשלב ${artifact.stage}` : '';
-    status = `<span class="tpl-saved">✓ העותק שלנו${where} · עודכן ${UI.formatDate(artifact.updatedAt)}</span>`;
+    status = `<span class="tpl-saved">✓ ${canEdit ? 'העותק שלנו' : 'העותק של הפרויקט'}${where} · עודכן ${UI.formatDate(artifact.updatedAt)}</span>`;
     action = `<a class="btn btn-template btn-compact" href="${artifactUrl(artifact)}">המשך עבודה</a>`;
   } else if (template.status === 'ready') {
     action = canEdit
-      ? `<button class="btn btn-template btn-compact" data-create="${template.id}">יצירת עותק משלי</button>`
+      ? `<button class="btn btn-template btn-compact" data-create="${template.id}">יצירת עותק לפרויקט</button>`
       : '<span class="tpl-soon">עוד לא נוצר עותק</span>';
   } else {
     action = `<button class="btn btn-outline btn-compact" data-soon="התבנית ${UI.escape(template.name)}">בקרוב</button>`;
@@ -199,22 +200,35 @@ window.addEventListener('pagehide', () => {
   if (saveTimer) { clearTimeout(saveTimer); saveNow(); }
 });
 
+// פוסטר (סבב 7ג): מצב עבודה או מצב הצגה, מאותו תוכן.
+// סטודנטים עמיתים רואים קודם את מצב ההצגה. צוות הפרויקט מתחיל במצב עבודה.
+let posterMode = null;   // 'work' | 'present'
+
 function renderTemplateView() {
   const template = openArtifact.templateSnapshot;   // המבנה ששמור בתוך התוצר
+  const isPoster = PosterView.supports(template);
+  if (isPoster && !posterMode) posterMode = Store.canEdit(state, project) ? 'work' : 'present';
+  const presenting = isPoster && posterMode === 'present';
   const author = Store.getUser(state, openArtifact.createdBy);
   document.title = `${template.name} · שלב ${stage.id} | סטודיו רעיונות`;
 
   templateBox.innerHTML = `
     <div class="tv-head">
       <div>
-        <span class="tv-kicker">העותק שלנו</span>
+        <span class="tv-kicker">${Store.canEdit(state, project) ? 'העותק שלנו' : 'העותק של הפרויקט'}</span>
         <h2>${UI.escape(template.name)}</h2>
         <p>${UI.escape(template.description)}</p>
       </div>
       <span class="save-status" id="save-status" role="status" data-mode="saved">✓ כל השינויים נשמרו</span>
     </div>
 
-    ${template.guidance ? `
+    ${isPoster ? `
+      <div class="poster-modes" role="group" aria-label="תצוגת הפוסטר">
+        <button data-poster-mode="work" aria-pressed="${!presenting}">✏️ מצב עבודה</button>
+        <button data-poster-mode="present" aria-pressed="${presenting}">🖼 מצב הצגה</button>
+      </div>` : ''}
+
+    ${template.guidance && !presenting ? `
       <button class="guidance-toggle" id="guidance-toggle" aria-expanded="false" aria-controls="tv-guidance">
         💡 הנחיות ושאלות מנחות
       </button>
@@ -236,6 +250,22 @@ function renderTemplateView() {
       panel.hidden = !panel.hidden;
       toggle.setAttribute('aria-expanded', String(!panel.hidden));
     });
+  }
+
+  templateBox.querySelectorAll('[data-poster-mode]').forEach((button) => {
+    button.addEventListener('click', () => {
+      if (posterMode === button.dataset.posterMode) return;
+      // לפני מעבר, שומרים מיד את מה שהוקלד
+      if (saveTimer) { clearTimeout(saveTimer); saveNow(); }
+      posterMode = button.dataset.posterMode;
+      renderTemplateView();
+      templateBox.querySelector(`[data-poster-mode="${posterMode}"]`).focus();
+    });
+  });
+
+  if (presenting) {
+    PosterView.mount(document.getElementById('tv-body'), template, openArtifact.content, PosterView.infoFor(state, project));
+    return;
   }
 
   TemplateRenderer.mount(document.getElementById('tv-body'), openArtifact, {
@@ -352,7 +382,7 @@ function renderFreeSpace() {
     <div class="panel-head">
       <h2>המרחב החופשי</h2>
       <p>רעיונות, תובנות, סקיצות וקישורים, וכל מה שלא נכנס בתבניות.
-        ${stage.id === 4 ? 'כאן אפשר לתעד גם תרגילים שנעשו מחוץ לאפליקציה, כמו Crazy 8, עשרת הכוכבים והבעיה ההפוכה.' : ''}</p>
+        ${stage.id === 4 ? 'כאן אפשר לתעד גם תרגילים שנעשו מחוץ לאפליקציה, כמו Crazy 8 והפתרון הגרוע ביותר. ההנחיות להם נמצאות ב"מרחב לאיסוף רעיונות".' : ''}</p>
     </div>
 
     ${canEdit ? `
@@ -487,6 +517,9 @@ function renderAll() {
     const isWide = snapshot.components.some((c) => c.type === 'table')
       || Layout.rowsOf(snapshot).some((row) => row.layout !== 'full');
     document.querySelector('.project-layout').classList.toggle('is-wide', isWide);
+    // תבנית עם טבלה (כמו מסע לקוח) צריכה מקום לעמודות: העמוד כולו מתרחב מעבר לרוחב הרגיל
+    const hasTable = snapshot.components.some((c) => c.type === 'table');
+    document.querySelector('.page-main').classList.toggle('page-main--wide', hasTable);
     renderTemplateView();
     Feedback.renderPanel(feedbackBox, state, project, {
       filter: { level: 'artifact', artifactId: openArtifact.id },

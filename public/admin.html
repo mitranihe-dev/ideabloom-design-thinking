@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  ספריית הכלים והתבניות (ממשק המנחה).
+  ספריית הכלים והתבניות (ממשק ניהול הקורס).
   כל הכלים לפי ששת השלבים: סטטוס, סדר, שיוך לשלב, הסתרה.
   התוכן נבנה מתוך js/admin-library.js. בגרסת ההדגמה אין הרשאות ניהול אמיתיות.
 -->
@@ -18,9 +18,9 @@
   <!-- העיצוב המשותף, עיצוב המסכים החדשים, ועיצוב מסכי הניהול -->
   <!-- ?v=… = מספר הגרסה של הקבצים. כשמשנים קובץ CSS או JS, מעלים את המספר בכל ארבעת המסכים
        (project, stage, admin, template-editor), כדי שהדפדפן יטען את הגרסה החדשה ולא עותק ישן שנשמר אצלו -->
-  <link rel="stylesheet" href="styles.css?v=3.5.1">
-  <link rel="stylesheet" href="workspace.css?v=3.5.1">
-  <link rel="stylesheet" href="admin.css?v=3.5.1">
+  <link rel="stylesheet" href="styles.css?v=4.9.5">
+  <link rel="stylesheet" href="workspace.css?v=4.9.5">
+  <link rel="stylesheet" href="admin.css?v=4.9.5">
 </head>
 <body class="app-page admin-page">
 
@@ -62,7 +62,7 @@
   <!-- ===================== פס גרסת ההדגמה ===================== -->
   <div class="demo-banner" role="note">
     <div class="container demo-inner">
-      <p><strong>גרסת הדגמה · ממשק המנחה.</strong> השינויים נשמרים רק בדפדפן הזה, ועוד אין הרשאות ניהול אמיתיות.</p>
+      <p><strong>גרסת הדגמה · ממשק ניהול הקורס.</strong> השינויים נשמרים רק בדפדפן הזה, ועוד אין הרשאות ניהול אמיתיות.</p>
       <div class="demo-tools">
         <a class="demo-reset" href="project.html">חזרה לאפליקציה</a>
       </div>
@@ -76,7 +76,7 @@
     <!-- כותרת, הסבר קצר ופעולות כלליות -->
     <section class="admin-head">
       <div>
-        <span class="tv-kicker">ממשק המנחה</span>
+        <span class="tv-kicker">ממשק ניהול הקורס</span>
         <h1>ספריית הכלים והתבניות</h1>
         <p>כל כלי העבודה של הקורס, לפי ששת השלבים. מכאן קובעים אילו תבניות הסטודנטים רואים בכל שלב, ובאיזה סדר.</p>
       </div>
@@ -89,7 +89,7 @@
     <!-- טופס קצר ליצירת תבנית חדשה. אחרי היצירה היא נפתחת בעורך -->
     <form class="panel edit-form admin-new" id="new-template" hidden>
       <h2>תבנית חדשה</h2>
-      <p class="ed-hint">התבנית תיפתח בעורך, ושם מוסיפים לה רכיבים והנחיות. הסטודנטים לא יראו אותה עד שתפרסמי.</p>
+      <p class="ed-hint">התבנית תיפתח בעורך, ושם מוסיפים לה רכיבים והנחיות. הסטודנטים לא יראו אותה עד הפרסום.</p>
       <div class="form-row">
         <label>שם התבנית
           <input name="name" placeholder="למשל: מפת תיעדוף רעיונות">
@@ -123,14 +123,14 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- הסדר חשוב: קודם הכלים והנתונים, ובסוף הקוד שמפעיל את המסך -->
-  <script src="script.js?v=3.5.1"></script>
-  <script src="data/stages.js?v=3.5.1"></script>
-  <script src="data/templates.js?v=3.5.1"></script>
-  <script src="data/demo-project.js?v=3.5.1"></script>
-  <script src="js/storage.js?v=3.5.1"></script>
-  <script src="js/ui-helpers.js?v=3.5.1"></script>
-  <script src="js/template-layout.js?v=3.5.1"></script>
-  <script src="js/template-library.js?v=3.5.1"></script>
-  <script src="js/admin-library.js?v=3.5.1"></script>
+  <script src="script.js?v=4.9.5"></script>
+  <script src="data/stages.js?v=4.9.5"></script>
+  <script src="data/templates.js?v=4.9.5"></script>
+  <script src="data/demo-project.js?v=4.9.5"></script>
+  <script src="js/storage.js?v=4.9.5"></script>
+  <script src="js/ui-helpers.js?v=4.9.5"></script>
+  <script src="js/template-layout.js?v=4.9.5"></script>
+  <script src="js/template-library.js?v=4.9.5"></script>
+  <script src="js/admin-library.js?v=4.9.5"></script>
 </body>
 </html>

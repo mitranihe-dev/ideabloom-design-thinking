@@ -547,6 +547,8 @@ a.fb-context:hover { background: var(--yellow-soft); }
 /* תבנית רחבה: עמודה אחת, והמשוב מתחת לתבנית */
 .project-layout.is-wide { grid-template-columns: 1fr; }
 .project-layout.is-wide .feedback-panel { position: static; max-height: none; overflow: visible; }
+/* תבנית עם טבלה (מסע לקוח): העמוד רחב יותר מהרוחב הרגיל (1120 פיקסלים), כדי שיהיה מקום לעבוד בעמודות */
+.page-main.page-main--wide { max-width: 1600px; }
 
 /* בלי זה, תוכן רחב (כמו טבלת מסע הלקוח) מותח את כל הדף הצידה במקום להיגלל בתוך עצמו */
 .project-layout > *, .stage-main > * { min-width: 0; }
@@ -895,6 +897,8 @@ a.fb-context:hover { background: var(--yellow-soft); }
 .tc-note:nth-child(odd) textarea  { transform: rotate(-0.8deg); }
 .tc-note:nth-child(even) textarea { transform: rotate(0.8deg); }
 .tc-note textarea:focus { outline: 2px solid var(--teal); transform: none; }
+/* פתקים ורודים (כשהמנחה בחרה צבע ורוד ללוח הפתקים) */
+.tc-notes--pink .tc-note textarea { background: var(--pink-soft); border-top-color: var(--pink); }
 .tc-note-del {
   position: absolute;
   top: 6px;
@@ -1088,7 +1092,7 @@ a.fb-context:hover { background: var(--yellow-soft); }
   display: grid;
   grid-auto-flow: column;
   grid-template-rows: repeat(var(--tt-rows), auto);
-  grid-template-columns: 100px repeat(var(--tt-cols), minmax(155px, 1fr));
+  grid-template-columns: 120px repeat(var(--tt-cols), minmax(155px, 1fr));
   gap: 8px;
 }
 .tt-corner { min-height: 1px; }
@@ -1146,10 +1150,14 @@ a.fb-context:hover { background: var(--yellow-soft); }
   background: var(--white);
   border-radius: 10px;
   padding: 8px;
+  min-height: 120px;     /* מקום לעבודה גם כשהתא ריק */
 }
 .tt-cell .tc-notes { grid-template-columns: 1fr; gap: 8px; }
 .tt-cell .tc-note textarea { min-height: 60px; font-size: 0.9rem; }
 .tt-cell-label { display: none; }   /* מוצג רק בטלפון */
+/* שורה גבוהה ומרווחת (למשל Does במסע הלקוח): פי שניים מגובה שורה רגילה */
+.tt-cell.is-tall { min-height: 240px; }
+.tt-cell.is-tall .tc-note textarea { min-height: 84px; }
 
 /* ---------- התאמה למסכים ---------- */
 @media (max-width: 900px) {
@@ -1198,4 +1206,6 @@ a.fb-context:hover { background: var(--yellow-soft); }
   .tt-cell { margin-top: 6px; }
   .tt-cell-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--teal); margin-bottom: 6px; }
   .tt-cell .tc-notes { grid-template-columns: 1fr 1fr; }
+  .tt-cell { min-height: 0; }                  /* בטלפון כל שלב הוא כרטיס, והתאים בגובה התוכן */
+  .tt-cell.is-tall { min-height: 180px; }
 }

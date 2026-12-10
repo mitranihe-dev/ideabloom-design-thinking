@@ -92,6 +92,15 @@ function rowHtml(record, index, total) {
           ${record.hidden ? `<span class="status-badge status-hidden">${STATUS_INFO.hidden.label}</span>` : ''}
           ${meta.map((m) => `<span class="lib-meta">${m}</span>`).join('')}
         </div>
+        ${record.builtInUpdate ? `
+          <div class="lib-update" role="note">
+            <p><strong>🔄 יש עדכון מתבנית המקור.</strong>
+              כי כבר ערכת או פרסמת את התבנית הזו, העדכון לא נכנס אוטומטית. הסטודנטים ממשיכים לראות את מה שפורסם.</p>
+            <div class="lib-update-actions">
+              <button class="btn btn-template btn-compact" data-update-apply="${record.id}">טעינת העדכון לטיוטה</button>
+              <button class="btn btn-outline btn-compact" data-update-dismiss="${record.id}">להשאיר כמו שהיא</button>
+            </div>
+          </div>` : ''}
       </div>
 
       <div class="lib-actions">
@@ -157,6 +166,31 @@ libraryBox.addEventListener('click', (event) => {
   if (dupButton) {
     const copy = Library.duplicate(library, dupButton.dataset.dup);
     if (persist()) location.href = `template-editor.html?id=${encodeURIComponent(copy.id)}`;
+    return;
+  }
+
+  // עדכון מתבנית המקור, לתבנית שהמנחה כבר ערכה (ראו syncBuiltIns ב-template-library.js)
+  const applyButton = event.target.closest('[data-update-apply]');
+  if (applyButton) {
+    const id = applyButton.dataset.updateApply;
+    const name = Library.displayName(Library.find(library, id));
+    const ok = confirm(
+      `לטעון את העדכון מתבנית המקור לטיוטה של "${name}"?\n\n`
+      + 'הטיוטה הנוכחית תוחלף בתוכן המעודכן. גרסאות שכבר פורסמו לא משתנות, '
+      + 'והסטודנטים ימשיכו לראות את הגרסה האחרונה שפורסמה עד שתתפרסם גרסה חדשה בעורך.\n\n'
+      + 'תוצרים שסטודנטים כבר יצרו לא ייפגעו.');
+    if (!ok) return;
+    Library.applyBuiltInUpdate(library, id);
+    if (persist(`✓ העדכון נטען לטיוטה של "${name}". אפשר לבדוק ולפרסם בעורך.`)) render();
+    return;
+  }
+
+  const dismissButton = event.target.closest('[data-update-dismiss]');
+  if (dismissButton) {
+    const id = dismissButton.dataset.updateDismiss;
+    const name = Library.displayName(Library.find(library, id));
+    Library.dismissBuiltInUpdate(library, id);
+    if (persist(`"${name}" נשארת כמו שהיא, בלי העדכון`)) render();
     return;
   }
 

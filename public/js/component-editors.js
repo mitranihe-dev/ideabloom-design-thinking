@@ -39,6 +39,7 @@ const COMPONENT_TYPES = {
     about: 'הסטודנטים מוסיפים, עורכים ומוחקים פתקים.',
     create: () => ({ type: 'notes', title: 'לוח פתקים', prompt: '' }),
     extra: [{ prop: 'notePlaceholder', label: 'טקסט עזר בפתק ריק', hint: 'לא חובה' }],
+    settingsHtml: notesSettingsHtml,
   },
   matrix: {
     label: 'מטריצה',
@@ -122,6 +123,23 @@ function flagHtml(def, flag, label, checked) {
     </label>`;
 }
 
+// ---------- לוח פתקים ----------
+
+// צבע הפתקים: צהוב (ברירת המחדל) או ורוד
+function notesSettingsHtml(def) {
+  const pink = def.noteColor === 'pink';
+  return `
+    <div class="ed-settings">
+      <span class="ed-label">צבע הפתקים</span>
+      <div class="ed-radio ed-radio-row" role="radiogroup" aria-label="צבע הפתקים">
+        <label><input type="radio" name="notecolor-${def.id}" data-comp="${def.id}" data-notecolor="" ${pink ? '' : 'checked'}>
+          <span class="ed-swatch" aria-hidden="true"></span> צהוב</label>
+        <label><input type="radio" name="notecolor-${def.id}" data-comp="${def.id}" data-notecolor="pink" ${pink ? 'checked' : ''}>
+          <span class="ed-swatch ed-swatch--pink" aria-hidden="true"></span> ורוד</label>
+      </div>
+    </div>`;
+}
+
 // ---------- מטריצה ----------
 
 function matrixSettingsHtml(def) {
@@ -167,7 +185,7 @@ function tableSettingsHtml(def) {
       <span class="ed-label">כותרות העמודות</span>
       <div class="ed-radio" role="radiogroup" aria-label="מי כותב את כותרות העמודות">
         <label><input type="radio" name="coltitles-${def.id}" data-comp="${def.id}" data-coltitles="fixed" ${fixed ? 'checked' : ''}>
-          אני קובעת את הכותרות</label>
+          הכותרות קבועות בתבנית</label>
         <label><input type="radio" name="coltitles-${def.id}" data-comp="${def.id}" data-coltitles="students" ${fixed ? '' : 'checked'}>
           הסטודנטים כותבים את הכותרות (כמו שלבי מסע הלקוח)</label>
       </div>
@@ -191,6 +209,10 @@ function tableSettingsHtml(def) {
             <div class="ed-pair">
               ${subInput(def, 'rows', i, 'title', row.title, `כותרת שורה ${i + 1}`, 'כותרת השורה')}
               ${subInput(def, 'rows', i, 'subtitle', row.subtitle, `הסבר לשורה ${i + 1}`, 'הסבר קצר (לא חובה)')}
+              <label class="ed-check ed-check-small">
+                <input type="checkbox" data-comp="${def.id}" data-rowtall="${i}" ${row.tall ? 'checked' : ''}>
+                שורה גבוהה ומרווחת
+              </label>
             </div>
             ${subToolsHtml(def, 'rows', i, `שורה ${i + 1}`)}
           </li>`).join('')}
@@ -301,39 +323,57 @@ const ComponentEditors = {
 
   // כרטיס העריכה של רכיב אחד.
   // pos = { num: מספר הרכיב בסדר הקריאה, canUp, canDown: האם אפשר להזיז למקום הקודם או הבא }
+  // כרטיס רכיב בעורך (סבב 7ב: תצוגה קומפקטית).
+  // השורה העליונה תמיד גלויה: מספר, סוג, כותרת, וכפתורי הזזה, העברה, שכפול והסרה.
+  // גוף הכרטיס (כותרת, הנחיה והגדרות) נפתח ונסגר בלחיצה על השורה העליונה.
+  // pos = { num, canUp, canDown, open, canMove, moveHtml }
   cardHtml(def, pos) {
     const info = COMPONENT_TYPES[def.type] || { label: def.type, icon: '•', about: '' };
     const attrs = (prop) => `data-comp="${def.id}" data-prop="${prop}"`;
     const title = UI.escape(def.title || info.label);
 
     return `
-      <div class="ed-comp ed-comp-${def.type}" id="ed-${def.id}">
+      <div class="ed-comp ed-comp-${def.type} ${pos.open ? 'is-open' : ''}" id="edc-${def.id}">
         <div class="ed-comp-head">
-          <span class="ed-comp-num">${pos.num}</span>
-          <span class="ed-comp-type"><span aria-hidden="true">${info.icon}</span> ${UI.escape(info.label)}</span>
+          <button type="button" class="ed-comp-toggle" data-act="comp-toggle" data-comp="${def.id}"
+                  aria-expanded="${pos.open ? 'true' : 'false'}" aria-controls="edc-body-${def.id}"
+                  title="${pos.open ? 'סגירת הרכיב' : 'פתיחת הרכיב לעריכה'}">
+            <span class="ed-comp-num">${pos.num}</span>
+            <span class="ed-comp-names">
+              <span class="ed-comp-type"><span aria-hidden="true">${info.icon}</span> ${UI.escape(info.label)}</span>
+              <span class="ed-comp-title">${def.title ? title : '<em>(בלי כותרת)</em>'}</span>
+            </span>
+            <span class="ed-comp-chevron" aria-hidden="true">${pos.open ? '▴' : '▾'}</span>
+          </button>
           <div class="ed-comp-tools">
             <button class="ed-icon-btn" data-act="comp-up" data-comp="${def.id}" ${pos.canUp ? '' : 'disabled'}
                     aria-label="הזזת ${title} למקום הקודם" title="למקום הקודם">↑</button>
             <button class="ed-icon-btn" data-act="comp-down" data-comp="${def.id}" ${pos.canDown ? '' : 'disabled'}
                     aria-label="הזזת ${title} למקום הבא" title="למקום הבא">↓</button>
+            <button class="ed-text-btn" data-act="comp-move-open" data-comp="${def.id}" ${pos.canMove ? '' : 'disabled title="אין עוד מקום בתבנית"'}
+                    aria-expanded="${pos.moveHtml ? 'true' : 'false'}">העברה ל…</button>
             <button class="ed-text-btn" data-act="comp-dup" data-comp="${def.id}">שכפול</button>
             <button class="ed-text-btn is-danger" data-act="comp-del" data-comp="${def.id}">הסרה</button>
           </div>
         </div>
-        <p class="ed-comp-about">${UI.escape(info.about)}</p>
+        ${pos.moveHtml || ''}
 
-        <label>כותרת
-          <input ${attrs('title')} value="${UI.escape(def.title || '')}" placeholder="למשל: ${UI.escape(info.label)}">
-        </label>
-        ${info.noPrompt ? '' : `
-          <label>הנחיה לסטודנטים <small>(מופיעה מתחת לכותרת)</small>
-            <textarea ${attrs('prompt')} rows="2">${UI.escape(def.prompt || '')}</textarea>
-          </label>`}
-        ${info.settingsHtml ? info.settingsHtml(def) : ''}
-        ${(info.extra || []).map((field) => `
-          <label>${UI.escape(field.label)} ${field.hint ? `<small>(${UI.escape(field.hint)})</small>` : ''}
-            <input ${attrs(field.prop)} value="${UI.escape(def[field.prop] || '')}">
-          </label>`).join('')}
+        <div class="ed-comp-body" id="edc-body-${def.id}" ${pos.open ? '' : 'hidden'}>
+          <p class="ed-comp-about">${UI.escape(info.about)}</p>
+
+          <label>כותרת
+            <input ${attrs('title')} value="${UI.escape(def.title || '')}" placeholder="למשל: ${UI.escape(info.label)}">
+          </label>
+          ${info.noPrompt ? '' : `
+            <label>הנחיה לסטודנטים <small>(מופיעה מתחת לכותרת)</small>
+              <textarea ${attrs('prompt')} rows="2">${UI.escape(def.prompt || '')}</textarea>
+            </label>`}
+          ${info.settingsHtml ? info.settingsHtml(def) : ''}
+          ${(info.extra || []).map((field) => `
+            <label>${UI.escape(field.label)} ${field.hint ? `<small>(${UI.escape(field.hint)})</small>` : ''}
+              <input ${attrs(field.prop)} value="${UI.escape(def[field.prop] || '')}">
+            </label>`).join('')}
+        </div>
       </div>`;
   },
 

@@ -217,7 +217,7 @@ const Feedback = {
                 <li class="fb-reply ${byOwner ? 'is-owner' : ''}">
                   <div class="fb-meta">
                     ${Feedback.byline(state, reply.authorId, reply.createdAt)}
-                    ${byOwner ? '<span class="fb-kind">בעלי הפרויקט</span>' : ''}
+                    ${byOwner ? '<span class="fb-kind">צוות הפרויקט</span>' : ''}
                   </div>
                   <p>${UI.escape(reply.text)}</p>
                 </li>`;
